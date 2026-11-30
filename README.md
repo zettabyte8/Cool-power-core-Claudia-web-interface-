@@ -46,7 +46,7 @@
 </p>
 -->
 
-# ⚡ OpenClaudia Web Interface — Cool Power Core
+# 😎⚡ OpenClaudia Web Interface — Cool Power Core
 
 [![Zero Install](https://img.shields.io/badge/Setup-Zero%20Install-f97316.svg)](#quick-start)
 [![Architecture](https://img.shields.io/badge/Architecture-Single--File%20HTML5-0ea5e9.svg)](#repository-structure)
