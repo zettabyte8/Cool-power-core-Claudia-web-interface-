@@ -11,6 +11,8 @@ A zero-install, browser-native web interface for **OpenClaudia** marketing workf
 
 ## Quick Start
 
+* language packs available in zip archives - archive index i18n-INDEX.md
+
 1. **Download or Clone** this repository—or open any single `.html` file directly.
 2. **Double-click** `openclaudia-power-core-v2.html` (recommended all-in-one build) or any dedicated provider build (`openclaudia-gemini.html`, `openclaudia-venice.html`, `openclaudia-claude.html`, `openclaudia-grok.html`).
 3. **Enter an API Key** (or select **Ollama** for 100% local execution with no key). Keys are stored exclusively in your browser's `localStorage`.
