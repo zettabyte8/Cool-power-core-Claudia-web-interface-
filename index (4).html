@@ -1,0 +1,8 @@
+.tester-card { overflow: visible; }          /* keep */
+.tester-row { align-items: center; }
+input#testKey { min-width: 200px; }
+@media (max-width: 640px) {
+  .tester-row { flex-direction: column; align-items: stretch; }
+  input#testKey { min-width: 0; }
+  body { height: auto; }
+}

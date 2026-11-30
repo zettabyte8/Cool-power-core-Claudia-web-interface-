@@ -1,0 +1,120 @@
+
+
+<header>
+  <div class="brand">⚡ <span>OpenClaudia</span> Power Core <span class="badge-v">v4.0</span></div>
+  <div class="toolbar">
+    <select id="provider" aria-label="AI provider"></select>
+    <input type="text" id="modelId" placeholder="Model ID..." aria-label="Model ID">
+    <input type="password" id="apiKey" placeholder="API Key..." aria-label="API key" autocomplete="off">
+    <label class="hint" for="temp">Temp</label>
+    <input type="number" id="temp" min="0" max="2" step="0.1" value="0.7" aria-label="Temperature">
+    <button>🏢 Brand</button>
+    <button>🚀 Pipelines</button>
+    <button>📜 History</button>
+    <button title="Smaller text">A−</button>
+    <button title="Reset text">A</button>
+    <button title="Larger text">A+</button>
+    <button title="Reset panel sizes">⤢ Reset</button>
+    <button title="Theme">🌓</button>
+    <button title="Shortcuts">?</button>
+  </div>
+</header>
+
+<main>
+  <aside id="sidebar">
+    <input type="search" id="skillSearch" placeholder="Search skills..." aria-label="Search skills">
+    <select id="catFilter" aria-label="Filter by category"></select>
+    <div class="skill-list" id="skillList" role="list"></div>
+    <button>✏️ Edit / Add SKILL.md</button>
+  </aside>
+
+  <div class="splitter" id="sideSplitter" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize sidebar (arrow keys)"></div>
+
+  <section class="workspace">
+    <div class="subbar">
+      <div class="subbar-left">
+        <strong id="activeSkillTitle">SEO Content Audit</strong>
+        <span class="stats" id="wordStats"> · 0 words</span>
+        <span class="stats" id="timer"></span>
+      </div>
+      <div class="subbar-actions">
+        <button id="viewToggle">👁 Rendered</button>
+        <button>🔗 Chain → Next</button>
+        <button>📋 Copy</button>
+        <button>⬇️ .MD</button>
+        <button>↻ Retry</button>
+        <button>💾 Backup</button>
+        <button>📂 Restore</button>
+        <input type="file" id="importFile" accept=".json" style="display:none">
+      </div>
+    </div>
+
+    <div class="output-shell">
+      <div class="output-wrap" id="output" tabindex="0" aria-live="polite" aria-atomic="false">Welcome to OpenClaudia Power Core v4.0.
+
+Everything scrolls independently: this pane, the skill list, the composer, and the modals.
+Drag the divider left of this pane to widen the skill list; drag the strip above the input box to make the composer taller.
+A− / A / A+ scales all text; ⤢ Reset restores defaults.
+Press ? for shortcuts. Run Skill becomes Stop while streaming.</div>
+      <button class="jump" id="jumpBtn">↓ Latest</button>
+    </div>
+
+    <div class="splitter-h" id="composerSplitter" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Resize input box (arrow keys)"></div>
+
+    <div class="composer">
+      <textarea id="userInput" placeholder="Describe your product, target URL, campaign goal, or paste draft copy... (drag the bottom-right corner to resize)" spellcheck="true"></textarea>
+      <div class="composer-side">
+        <button class="primary" id="runBtn">▶ Run Skill</button>
+        <button title="Clear input">✕</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="brandModal"><div class="modal">
+  <h3>🏢 Persistent Brand Profile</h3>
+  <input type="text" id="brandName" placeholder="Brand / Product Name">
+  <input type="text" id="brandAudience" placeholder="Target Audience (e.g., B2B SaaS founders)">
+  <input type="text" id="brandTone" placeholder="Brand Voice &amp; Tone (e.g., Direct, witty, authoritative)">
+  <textarea id="brandNotes" placeholder="Core value props, forbidden words, or product context..."></textarea>
+  <div class="modal-actions"><button>Cancel</button><button class="primary">Save Brand Profile</button></div>
+</div></div>
+
+<div class="modal-backdrop" id="pipelineModal"><div class="modal">
+  <h3>🚀 Automated Multi-Step Pipelines</h3>
+  <p class="hint">Runs 3 chained skills automatically using your current input box as the seed topic.</p>
+  <select id="pipelineSelect">
+    <option value="content_engine">Content Engine: SEO Audit → Viral Blog Post → 7-Day Social Plan</option>
+    <option value="launch_funnel">Launch Funnel: Positioning Brief → Landing Page → 5-Part Launch Email</option>
+    <option value="paid_growth">Paid Acquisition: Competitor Teardown → High-Converting Ads → CRO Audit</option>
+  </select>
+  <div class="modal-actions"><button>Close</button><button class="primary">▶ Execute 3-Step Pipeline</button></div>
+</div></div>
+
+<div class="modal-backdrop" id="skillModal"><div class="modal">
+  <h3>✏️ SKILL.md Editor &amp; Custom Skill Creator</h3>
+  <input type="text" id="editSkillName" placeholder="Skill Name">
+  <input type="text" id="editSkillCat" placeholder="Category (SEO, Content, Social, Ads, Email, Strategy)">
+  <input type="text" id="editSkillDesc" placeholder="Short description">
+  <textarea id="editSkillPrompt" placeholder="System instructions (SKILL.md)..."></textarea>
+  <div class="modal-actions"><button>Cancel</button><button>+ Save as New</button><button class="primary">Update Current</button></div>
+</div></div>
+
+<div class="modal-backdrop" id="historyModal"><div class="modal">
+  <h3>📜 Run History</h3>
+  <div id="historyList" style="display:flex;flex-direction:column;gap:8px;"></div>
+  <div class="modal-actions"><button>Clear History</button><button class="primary">Close</button></div>
+</div></div>
+
+<div class="modal-backdrop" id="helpModal"><div class="modal">
+  <h3>⌨️ Shortcuts &amp; Layout</h3>
+  <p class="hint"><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> — run or stop</p>
+  <p class="hint"><kbd>Esc</kbd> — close dialogs</p>
+  <p class="hint"><kbd>Alt</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd> — grow/shrink input box</p>
+  <p class="hint"><kbd>Alt</kbd> + <kbd>←</kbd>/<kbd>→</kbd> — narrow/widen sidebar</p>
+  <p class="hint">Focus a divider and use plain arrow keys to resize it. Shift = bigger steps.</p>
+  <div class="modal-actions"><button class="primary">Close</button></div>
+</div></div>
+
+
+

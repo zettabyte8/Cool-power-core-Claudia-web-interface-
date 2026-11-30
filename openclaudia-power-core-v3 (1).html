@@ -1,0 +1,15 @@
+/* was: body { ... height: 100vh; }  → now: */
+body { margin: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+
+/* was: main { display: flex; flex: 1; overflow: hidden; }  → now: */
+main { flex: 1 1 auto; display: flex; min-height: 0; overflow: hidden; }
+
+/* was: textarea { ... resize: none; height: 74px; }  → now: */
+textarea { flex: 1; background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 9px; padding: 11px; font-size: 0.92rem; resize: vertical; overflow-y: auto; height: 110px; min-height: 56px; max-height: 60vh; outline: none; }
+
+/* was: aside { width: 290px; ... }  → now resizable via --side-w */
+aside { width: var(--side-w, 290px); flex: 0 0 var(--side-w, 290px); background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 12px; gap: 10px; overflow-y: auto; min-width: 200px; max-width: 60vw; }
+
+/* add */
+.workspace { min-height: 0; overflow: hidden; }
+.output-wrap { min-height: 60px; overflow-wrap: anywhere; }

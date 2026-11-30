@@ -1,0 +1,142 @@
+
+
+<header>
+  <div class="brand">⚡ <span>OpenClaudia</span> Power Core <span class="badge-v">v4.0</span></div>
+  <div class="toolbar">
+    <select id="provider">
+      <option value="gemini">Google Gemini</option>
+      <option value="openrouter">OpenRouter</option>
+      <option value="claude">Anthropic Claude</option>
+      <option value="venice">Venice.ai</option>
+      <option value="grok">xAI Grok</option>
+      <option value="ollama">Local Ollama</option>
+    </select>
+    <input type="text" id="modelId" placeholder="Model ID...">
+    <input type="password" id="apiKey" placeholder="API Key...">
+    <button title="Brand Profile">🏢 Brand</button>
+    <button title="Pipelines">🚀 Pipelines</button>
+    <button title="Run History">📜 History</button>
+    <button title="Smaller text">A−</button>
+    <button title="Reset text size">A</button>
+    <button title="Larger text">A+</button>
+    <button title="Reset panel sizes">⤢ Reset</button>
+    <button title="Toggle theme">🌓</button>
+  </div>
+</header>
+
+<main>
+  <aside id="sidebar">
+    <input type="search" id="skillSearch" placeholder="Search 20 skills...">
+    <select id="catFilter">
+      <option value="ALL">All Categories (20)</option>
+      <option value="SEO">SEO</option>
+      <option value="Content">Content</option>
+      <option value="Social">Social</option>
+      <option value="Ads">Ads</option>
+      <option value="Email">Email</option>
+      <option value="Strategy">Strategy</option>
+    </select>
+    <div class="skill-list" id="skillList"></div>
+    <button>✏️ Edit / Add SKILL.md</button>
+  </aside>
+
+  <div class="splitter" id="sideSplitter" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize sidebar"></div>
+
+  <section class="workspace">
+    <div class="subbar">
+      <div class="subbar-left">
+        <strong id="activeSkillTitle">SEO Content Audit</strong>
+        <span class="stats" id="wordStats"> · 0 words</span>
+      </div>
+      <div class="subbar-actions">
+        <button>🔗 Chain → Next</button>
+        <button>📋 Copy</button>
+        <button>⬇️ .MD</button>
+        <button>💾 Backup</button>
+        <button>📂 Restore</button>
+        <input type="file" id="importFile" accept=".json" style="display:none">
+      </div>
+    </div>
+
+    <div class="output-wrap" id="output">Welcome to OpenClaudia Power Core v4.0!
+
+Layout fixes in v4:
+• Drag the divider left of this pane to widen the skill list, drag the strip above the input box to make the composer taller.
+• Everything scrolls properly — the output pane, the sidebar, and the composer all keep their own scroll position.
+• A− / A / A+ scales all text. ⤢ Reset restores the default layout.
+• Run Skill turns into Stop while streaming, and auto-follow stops the moment you scroll up.</div>
+
+    <div class="splitter-h" id="composerSplitter" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Resize input box"></div>
+
+    <div class="composer">
+      <textarea id="userInput" placeholder="Describe your product, target URL, campaign goal, or paste draft copy... (drag the bottom-right corner to resize)"></textarea>
+      <div class="composer-side">
+        <button class="primary" id="runBtn">▶ Run Skill</button>
+        <button title="Clear input">✕</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+<div class="modal-backdrop" id="brandModal">
+  <div class="modal">
+    <h3>🏢 Persistent Brand Profile</h3>
+    <input type="text" id="brandName" placeholder="Brand / Product Name">
+    <input type="text" id="brandAudience" placeholder="Target Audience (e.g., B2B SaaS founders)">
+    <input type="text" id="brandTone" placeholder="Brand Voice &amp; Tone (e.g., Direct, witty, authoritative)">
+    <textarea id="brandNotes" placeholder="Core value props, forbidden words, or product context..."></textarea>
+    <div class="modal-actions">
+      <button>Cancel</button>
+      <button class="primary">Save Brand Profile</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-backdrop" id="pipelineModal">
+  <div class="modal">
+    <h3>🚀 Automated Multi-Step Pipelines</h3>
+    <p style="margin:0; font-size:0.86rem; color:var(--muted);">Runs 3 chained skills automatically using your current input box as the seed topic.</p>
+    <select id="pipelineSelect">
+      <option value="content_engine">Full Content Engine: SEO Audit → Viral Blog Post → 7-Day Social Plan</option>
+      <option value="launch_funnel">Product Launch Funnel: Positioning Brief → Landing Page → 5-Part Launch Email</option>
+      <option value="paid_growth">Paid Acquisition Pack: Competitor Teardown → High-Converting Ads → CRO Audit</option>
+    </select>
+    <div class="modal-actions">
+      <button>Close</button>
+      <button class="primary">▶ Execute 3-Step Pipeline</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-backdrop" id="skillModal">
+  <div class="modal">
+    <h3>✏️ SKILL.md Editor &amp; Custom Skill Creator</h3>
+    <input type="text" id="editSkillName" placeholder="Skill Name">
+    <input type="text" id="editSkillCat" placeholder="Category (SEO, Content, Social, Ads, Email, Strategy)">
+    <input type="text" id="editSkillDesc" placeholder="Short description">
+    <textarea id="editSkillPrompt" placeholder="System instructions (SKILL.md)..."></textarea>
+    <div class="modal-actions">
+      <button>Cancel</button>
+      <button>+ Save as New Skill</button>
+      <button class="primary">Update Current Skill</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-backdrop" id="historyModal">
+  <div class="modal">
+    <h3>📜 Run History</h3>
+    <div id="historyList" style="display:flex; flex-direction:column; gap:8px;"></div>
+    <div class="modal-actions">
+      <button>Clear History</button>
+      <button class="primary">Close</button>
+    </div>
+  </div>
+</div>
+
+
+
