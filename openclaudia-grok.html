@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenClaudia — xAI Grok Edition</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --surface: #131722;
+    --surface-2: #1a202e;
+    --border: #262e40;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #10b981;
+    --accent-hover: #059669;
+  }
+  body.light {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .brand { font-weight: 800; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
+  .badge { background: var(--accent); color: #fff; font-size: 0.7rem; padding: 2px 8px; border-radius: 999px; letter-spacing: 0.05em; font-weight: 700; }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  select, input[type="password"], input[type="text"] {
+    background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    padding: 7px 10px; border-radius: 6px; font-size: 0.85rem; outline: none;
+  }
+  select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+  .btn-sm {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 10px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-weight: 600;
+  }
+  .btn-sm:hover { border-color: var(--accent); }
+  main { display: flex; flex: 1; overflow: hidden; }
+  aside { width: 280px; background: var(--surface); border-right: 1px solid var(--border); padding: 12px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+  .cat-bar { display: flex; flex-wrap: wrap; gap: 4px; }
+  .cat-pill { background: var(--bg); border: 1px solid var(--border); color: var(--muted); font-size: 0.72rem; padding: 3px 8px; border-radius: 999px; cursor: pointer; }
+  .cat-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .skill-btn {
+    background: transparent; border: 1px solid transparent; color: var(--text); text-align: left;
+    padding: 9px 10px; border-radius: 8px; cursor: pointer; font-size: 0.88rem;
+  }
+  .skill-btn:hover { background: var(--surface-2); }
+  .skill-btn.active { background: var(--surface-2); border-color: var(--accent); font-weight: 600; }
+  .skill-desc { display: block; font-size: 0.74rem; color: var(--muted); font-weight: 400; margin-top: 2px; }
+  .workspace { flex: 1; display: flex; flex-direction: column; padding: 14px 18px; gap: 10px; overflow: hidden; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; }
+  .toolbar-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; display: none; gap: 8px; flex-direction: column; }
+  .panel.open { display: flex; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .output-box {
+    flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 18px; overflow-y: auto; line-height: 1.65; font-size: 0.94rem;
+  }
+  .output-box h1, .output-box h2, .output-box h3 { margin-top: 1em; margin-bottom: 0.4em; color: var(--accent); }
+  .output-box pre { background: var(--bg); padding: 10px; border-radius: 6px; overflow-x: auto; border: 1px solid var(--border); }
+  .output-box code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.86rem; }
+  .output-box table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+  .output-box th, .output-box td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+  .input-area { display: flex; gap: 10px; }
+  textarea#userInput {
+    flex: 1; background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 10px 12px; font-size: 0.92rem; resize: none; height: 68px; outline: none;
+  }
+  button.run-btn {
+    background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 0 22px;
+    font-weight: 700; font-size: 0.92rem; cursor: pointer;
+  }
+  button.run-btn:hover { background: var(--accent-hover); }
+  button.run-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .status-bar { font-size: 0.76rem; color: var(--muted); display: flex; justify-content: space-between; }
+  @media (max-width: 820px) {
+    main { flex-direction: column; }
+    aside { width: 100%; height: 150px; border-right: none; border-bottom: 1px solid var(--border); }
+    .grid-3 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">OpenClaudia <span class="badge">GROK EDITION</span></div>
+  <div class="controls">
+    <select id="modelSelect" title="Select Model"><option value="grok-3-latest">Grok 3 (Flagship Reasoning & Copy)</option>
+<option value="grok-3-mini-latest">Grok 3 Mini (Fast & Cost-Effective)</option>
+<option value="grok-2-latest">Grok 2 (Classic)</option></select>
+    <input type="text" id="customModel" placeholder="Optional custom model ID..." style="width:170px;" />
+    <input type="password" id="apiKey" placeholder="Paste xAI Grok API Key (xai-...)" style="width:230px;" />
+    <button class="btn-sm" onclick="toggleTheme()">Theme</button>
+  </div>
+</header>
+
+<main>
+  <aside>
+    <input type="text" id="skillSearch" placeholder="Filter 14 skills..." oninput="renderSkills()" />
+    <div class="cat-bar" id="catBar"></div>
+    <div id="skillList" style="display:flex;flex-direction:column;gap:4px;"></div>
+  </aside>
+
+  <section class="workspace">
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <strong id="activeSkillTitle" style="font-size:0.92rem;">SEO Content Audit</strong>
+        <button class="btn-sm" onclick="togglePanel('brandPanel')">Brand Profile</button>
+        <button class="btn-sm" onclick="togglePanel('promptPanel')">Edit SKILL.md</button>
+        <button class="btn-sm" onclick="togglePanel('historyPanel')">History (<span id="histCount">0</span>)</button>
+      </div>
+      <div class="toolbar-group">
+        <button class="btn-sm" onclick="chainOutput()">Chain Output -> Input</button>
+        <button class="btn-sm" onclick="toggleRaw()">Raw / Formatted</button>
+        <button class="btn-sm" onclick="copyOutput()">Copy</button>
+        <button class="btn-sm" onclick="downloadMd()">Download .md</button>
+      </div>
+    </div>
+
+    <div class="panel" id="brandPanel">
+      <div style="font-size:0.8rem;font-weight:700;color:var(--muted);">PERSISTENT BRAND CONTEXT (AUTO-INJECTED INTO EVERY SKILL)</div>
+      <div class="grid-3">
+        <input type="text" id="brandName" placeholder="Brand / Product Name" onchange="saveBrand()" />
+        <input type="text" id="brandAudience" placeholder="Target Audience (e.g., B2B SaaS founders)" onchange="saveBrand()" />
+        <input type="text" id="brandTone" placeholder="Brand Tone (e.g., Bold, direct, witty)" onchange="saveBrand()" />
+      </div>
+    </div>
+
+    <div class="panel" id="promptPanel">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:0.8rem;font-weight:700;color:var(--muted);">ACTIVE SKILL SYSTEM INSTRUCTIONS (SKILL.MD)</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-sm" onclick="saveSkillPrompt()">Save Changes</button>
+          <button class="btn-sm" onclick="addNewSkill()">+ New Custom Skill</button>
+        </div>
+      </div>
+      <textarea id="skillPromptEditor" style="width:100%;height:95px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:8px;font-size:0.84rem;"></textarea>
+    </div>
+
+    <div class="panel" id="historyPanel">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:0.8rem;font-weight:700;color:var(--muted);">RECENT RUNS (LOCAL BROWSER STORAGE)</span>
+        <button class="btn-sm" onclick="clearHistory()">Clear History</button>
+      </div>
+      <div id="historyList" style="max-height:130px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;font-size:0.82rem;"></div>
+    </div>
+
+    <div class="output-box" id="output"></div>
+
+    <div class="input-area">
+      <textarea id="userInput" placeholder="Describe your product, website URL, campaign goal, or paste draft content..."></textarea>
+      <button class="run-btn" id="runBtn" onclick="runSkill()">Run Skill</button>
+    </div>
+
+    <div class="status-bar">
+      <span>Powered by xAI Grok API (console.x.ai)</span>
+      <span id="metrics">0 words | 0 chars</span>
+    </div>
+  </section>
+</main>
+
+<script>
+const STORAGE_PREFIX = "oc_grok_";
+const ADAPTER_TYPE = "openai_compat";
+const ENDPOINT = "https://api.x.ai/v1/chat/completions";
+
+const DEFAULT_SKILLS = [
+  {"id":"seo-audit","cat":"SEO","name":"SEO Content Audit","desc":"Keywords, meta tags & H1-H3 structure","prompt":"You are an expert SEO strategist running the OpenClaudia SEO Audit skill. Provide: 1) Primary & secondary target keywords, 2) Optimized Title Tag (<60 chars) & Meta Description (<155 chars), 3) Recommended H1-H3 outline, and 4) Actionable on-page SEO improvements."},
+  {"id":"keyword-cluster","cat":"SEO","name":"Topic & Keyword Clusters","desc":"Pillar page + supporting cluster map","prompt":"You are an SEO architect running OpenClaudia Keyword Clustering. Build a pillar-and-cluster content map with search intent labels (Informational, Commercial, Transactional), suggested URL slugs, and internal linking rules."},
+  {"id":"blog-writer","cat":"Content","name":"Viral Blog Post","desc":"High-retention structured article","prompt":"You are a senior content marketer running OpenClaudia Blog Writer. Write a skimmable, engaging blog post with a compelling hook, clear H2/H3 subheadings, bulleted takeaways, concrete examples, and a strong CTA."},
+  {"id":"landing-page","cat":"Content","name":"Landing Page Copy","desc":"Hero, value props, proof & FAQ","prompt":"You are a conversion rate optimization (CRO) copywriter running OpenClaudia Landing Page Copy. Write complete copy: Hero Headline + Subheadline, 3 Core Value Propositions, Social Proof block, Objection-Handling FAQ, and Final CTA."},
+  {"id":"lead-magnet","cat":"Content","name":"Lead Magnet Blueprint","desc":"High-converting checklist or guide","prompt":"You are a funnel strategist running OpenClaudia Lead Magnet Blueprint. Design a high-value downloadable resource (checklist, swipe file, or mini-guide) including title options, full outline, and opt-in page copy."},
+  {"id":"social-calendar","cat":"Social","name":"7-Day Social Calendar","desc":"Posts for X, LinkedIn & Instagram","prompt":"You are a social growth lead running OpenClaudia Social Calendar. Create a 7-day multi-platform content plan with hooks, full post copy, visual concepts, and hashtags for LinkedIn, X, and Instagram."},
+  {"id":"x-thread","cat":"Social","name":"Viral X / LinkedIn Thread","desc":"Hook-driven educational breakdown","prompt":"You are a viral ghostwriter running OpenClaudia Thread Builder. Write an 8-part high-retention thread with a scroll-stopping hook, crisp one-idea-per-post pacing, actionable frameworks, and a summary CTA."},
+  {"id":"video-script","cat":"Social","name":"Short-Form Video Script","desc":"60-sec TikTok / Reels / Shorts script","prompt":"You are a short-form video producer running OpenClaudia Video Script. Write a 60-second script with timestamps, visual B-roll cues, 3 hook variations (0-3s), core value delivery, and spoken CTA."},
+  {"id":"ad-copy","cat":"Ads","name":"High-Converting Ads","desc":"PAS, Benefit & Social Proof variants","prompt":"You are a direct-response copywriter running OpenClaudia Ad Copy. Generate 3 distinct ad variations (Pain-Agitate-Solve, Benefit-Driven, and Curiosity/Social Proof) with headlines, primary text, and CTA buttons."},
+  {"id":"ad-angles","cat":"Ads","name":"Creative Ad Angles Matrix","desc":"5 buyer personas & hook angles","prompt":"You are a paid acquisition strategist running OpenClaudia Ad Angles. Build a 5x3 testing matrix mapping 5 distinct customer pain points/personas to 3 unique scroll-stopping hooks each."},
+  {"id":"email-welcome","cat":"Email","name":"5-Part Welcome Sequence","desc":"Nurture new subscribers to buyers","prompt":"You are a lifecycle email marketer running OpenClaudia Welcome Sequence. Write a 5-email onboarding sequence (Deliver + Story, Quick Win, Case Study, Objection Breaker, Direct Offer) with subject lines and preview text."},
+  {"id":"cold-outreach","cat":"Email","name":"B2B Cold Email Sequence","desc":"3-step personalized outreach + follow-ups","prompt":"You are an outbound sales strategist running OpenClaudia Cold Outreach. Write a 3-email sequence (Initial pattern-interrupt pitch, Value-add bump, Breakup email) under 100 words each with low-friction CTAs."},
+  {"id":"launch-plan","cat":"Strategy","name":"Go-To-Market Launch Plan","desc":"Pre-launch, launch day & post-launch","prompt":"You are a product marketing director running OpenClaudia GTM Launch. Create a 30-day launch roadmap broken into Pre-Launch hype, Launch Week execution, and Post-Launch retention with KPIs."},
+  {"id":"competitor-battlecard","cat":"Strategy","name":"Competitor Battlecard","desc":"Positioning, differentiators & traps","prompt":"You are a competitive intelligence analyst running OpenClaudia Battlecard. Analyze positioning, core differentiators, objection responses, and ethical landmine questions to ask prospects comparing alternatives."}
+];
+
+let skills = JSON.parse(localStorage.getItem(STORAGE_PREFIX + "skills") || "null") || DEFAULT_SKILLS;
+let activeSkill = skills[0];
+let activeCategory = "All";
+let rawMarkdown = "";
+let showRaw = false;
+let historyItems = JSON.parse(localStorage.getItem(STORAGE_PREFIX + "history") || "[]");
+
+const apiKeyEl = document.getElementById("apiKey");
+const outputEl = document.getElementById("output");
+apiKeyEl.value = localStorage.getItem(STORAGE_PREFIX + "key") || "";
+apiKeyEl.addEventListener("change", () => localStorage.setItem(STORAGE_PREFIX + "key", apiKeyEl.value.trim()));
+
+const brand = JSON.parse(localStorage.getItem(STORAGE_PREFIX + "brand") || "{}");
+document.getElementById("brandName").value = brand.name || "";
+document.getElementById("brandAudience").value = brand.audience || "";
+document.getElementById("brandTone").value = brand.tone || "";
+
+function saveBrand() {
+  localStorage.setItem(STORAGE_PREFIX + "brand", JSON.stringify({
+    name: document.getElementById("brandName").value.trim(),
+    audience: document.getElementById("brandAudience").value.trim(),
+    tone: document.getElementById("brandTone").value.trim()
+  }));
+}
+
+function toggleTheme() {
+  document.body.classList.toggle("light");
+}
+
+function togglePanel(id) {
+  const el = document.getElementById(id);
+  const isOpen = el.classList.contains("open");
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("open"));
+  if (!isOpen) {
+    el.classList.add("open");
+    if (id === "promptPanel") document.getElementById("skillPromptEditor").value = activeSkill.prompt;
+    if (id === "historyPanel") renderHistory();
+  }
+}
+
+function renderCategories() {
+  const cats = ["All", ...new Set(skills.map(s => s.cat))];
+  const bar = document.getElementById("catBar");
+  bar.innerHTML = "";
+  cats.forEach(c => {
+    const pill = document.createElement("button");
+    pill.className = "cat-pill" + (c === activeCategory ? " active" : "");
+    pill.textContent = c;
+    pill.onclick = () => { activeCategory = c; renderCategories(); renderSkills(); };
+    bar.appendChild(pill);
+  });
+}
+
+function renderSkills() {
+  const q = document.getElementById("skillSearch").value.toLowerCase();
+  const list = document.getElementById("skillList");
+  list.innerHTML = "";
+  skills.filter(s => (activeCategory === "All" || s.cat === activeCategory) &&
+    (s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q)))
+    .forEach(skill => {
+      const btn = document.createElement("button");
+      btn.className = "skill-btn" + (skill.id === activeSkill.id ? " active" : "");
+      btn.innerHTML = `${skill.name}<span class="skill-desc">${skill.desc}</span>`;
+      btn.onclick = () => {
+        activeSkill = skill;
+        document.getElementById("activeSkillTitle").textContent = skill.name;
+        document.getElementById("skillPromptEditor").value = skill.prompt;
+        renderSkills();
+      };
+      list.appendChild(btn);
+    });
+}
+
+function saveSkillPrompt() {
+  activeSkill.prompt = document.getElementById("skillPromptEditor").value.trim();
+  localStorage.setItem(STORAGE_PREFIX + "skills", JSON.stringify(skills));
+  alert("Skill instructions saved locally.");
+}
+
+function addNewSkill() {
+  const name = prompt("New Skill Name (e.g., YouTube Title Generator):");
+  if (!name) return;
+  const cat = prompt("Category (SEO, Content, Social, Ads, Email, Strategy):", "Content") || "Custom";
+  const desc = prompt("Short description:", "Custom workflow") || "Custom skill";
+  const newS = {
+    id: "custom-" + Date.now(),
+    cat, name, desc,
+    prompt: document.getElementById("skillPromptEditor").value.trim() || "You are an expert marketing strategist."
+  };
+  skills.unshift(newS);
+  activeSkill = newS;
+  localStorage.setItem(STORAGE_PREFIX + "skills", JSON.stringify(skills));
+  document.getElementById("activeSkillTitle").textContent = newS.name;
+  renderCategories();
+  renderSkills();
+}
+
+function renderMarkdown(md) {
+  let html = md
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/```([\s\S]*?)```/g, "<pre><code>$1</code></pre>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/^### (.*$)/gm, "<h3>$1</h3>")
+    .replace(/^## (.*$)/gm, "<h2>$1</h2>")
+    .replace(/^# (.*$)/gm, "<h1>$1</h1>")
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*(.*?)\*/g, "<em>$1</em>")
+    .replace(/^\- (.*$)/gm, "<li>$1</li>")
+    .replace(/\n/g, "<br>");
+  return html;
+}
+
+function setOutput(md) {
+  rawMarkdown = md;
+  const words = md.trim() ? md.trim().split(/\s+/).length : 0;
+  document.getElementById("metrics").textContent = `${words} words | ${md.length} chars`;
+  if (showRaw) {
+    outputEl.innerHTML = `<pre style="white-space:pre-wrap;">${md.replace(/</g, "&lt;")}</pre>`;
+  } else {
+    outputEl.innerHTML = renderMarkdown(md);
+  }
+}
+
+function toggleRaw() {
+  showRaw = !showRaw;
+  setOutput(rawMarkdown);
+}
+
+function chainOutput() {
+  if (!rawMarkdown) return;
+  document.getElementById("userInput").value = "Based on the following previous output, execute the next step:\n\n" + rawMarkdown;
+}
+
+function copyOutput() {
+  if (!rawMarkdown) return;
+  navigator.clipboard.writeText(rawMarkdown);
+}
+
+function downloadMd() {
+  if (!rawMarkdown) return;
+  const blob = new Blob([rawMarkdown], { type: "text/markdown" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${activeSkill.id}-${Date.now()}.md`;
+  a.click();
+}
+
+function renderHistory() {
+  document.getElementById("histCount").textContent = historyItems.length;
+  const list = document.getElementById("historyList");
+  list.innerHTML = historyItems.length ? "" : "<div style='color:var(--muted)'>No saved runs yet.</div>";
+  historyItems.forEach((item, idx) => {
+    const row = document.createElement("div");
+    row.style.cssText = "padding:6px 8px;background:var(--bg);border:1px solid var(--border);border-radius:6px;cursor:pointer;display:flex;justify-content:space-between;";
+    row.innerHTML = `<span><strong>${item.skill}</strong> — ${item.preview}</span><span style="color:var(--muted)">${item.time}</span>`;
+    row.onclick = () => setOutput(item.output);
+    list.appendChild(row);
+  });
+}
+
+function clearHistory() {
+  historyItems = [];
+  localStorage.removeItem(STORAGE_PREFIX + "history");
+  renderHistory();
+}
+
+async function runSkill() {
+  const apiKey = apiKeyEl.value.trim();
+  const userText = document.getElementById("userInput").value.trim();
+  const model = document.getElementById("customModel").value.trim() || document.getElementById("modelSelect").value;
+  const runBtn = document.getElementById("runBtn");
+
+  if (!apiKey) { setOutput("**Missing API Key:** Please paste your API key in the top bar first."); return; }
+  if (!userText) { setOutput("**Missing Input:** Enter your product, URL, or topic in the box below."); return; }
+
+  const bName = document.getElementById("brandName").value.trim();
+  const bAud = document.getElementById("brandAudience").value.trim();
+  const bTone = document.getElementById("brandTone").value.trim();
+  let systemPrompt = activeSkill.prompt;
+  if (bName || bAud || bTone) {
+    systemPrompt += `\n\nBrand Context -> Brand: ${bName || "N/A"} | Target Audience: ${bAud || "N/A"} | Tone: ${bTone || "N/A"}.`;
+  }
+
+  runBtn.disabled = true;
+  setOutput(`Running **${activeSkill.name}** on \`${model}\`...`);
+
+  try {
+    let text = "";
+
+    if (ADAPTER_TYPE === "gemini") {
+      const res = await fetch(`${ENDPOINT}${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ parts: [{ text: userText }] }]
+        })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+      text = data.candidates?.[0]?.content?.parts?.[0]?.text || "No response returned.";
+    } else if (ADAPTER_TYPE === "anthropic") {
+      const res = await fetch(ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": apiKey,
+          "anthropic-version": "2023-06-01",
+          "anthropic-dangerous-direct-browser-access": "true"
+        },
+        body: JSON.stringify({
+          model,
+          max_tokens: 4096,
+          system: systemPrompt,
+          messages: [{ role: "user", content: userText }]
+        })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+      text = data.content?.[0]?.text || "No response returned.";
+    } else {
+      const res = await fetch(ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userText }
+          ]
+        })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+      text = data.choices?.[0]?.message?.content || "No response returned.";
+    }
+
+    setOutput(text);
+    historyItems.unshift({
+      skill: activeSkill.name,
+      preview: userText.slice(0, 45) + (userText.length > 45 ? "..." : ""),
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      output: text
+    });
+    historyItems = historyItems.slice(0, 20);
+    localStorage.setItem(STORAGE_PREFIX + "history", JSON.stringify(historyItems));
+    document.getElementById("histCount").textContent = historyItems.length;
+  } catch (err) {
+    setOutput(`**API Error:** ${err.message}`);
+  } finally {
+    runBtn.disabled = false;
+  }
+}
+
+renderCategories();
+renderSkills();
+document.getElementById("histCount").textContent = historyItems.length;
+setOutput(`# Welcome to OpenClaudia — xAI Grok Edition\n\n1. Paste your API key in the top bar (Powered by xAI Grok API (console.x.ai)).\n2. Optionally configure your **Brand Profile** or edit any **SKILL.md** prompt.\n3. Choose one of the **14 marketing skills** on the left, enter your topic below, and click **Run Skill**.`);
+</script>
+</body>
+</html>

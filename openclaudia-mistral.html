@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenClaudia Mistral — OpenClaudia Edition</title>
+<style>
+  :root { --bg:#0b0e14; --panel:#131722; --border:#232a3b; --text:#e2e8f0; --muted:#94a3b8; --accent:#ff7000; }
+  * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  body { margin:0; background:var(--bg); color:var(--text); display:flex; flex-direction:column; height:100vh; }
+  header { background:var(--panel); border-bottom:1px solid var(--border); padding:10px 18px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  .brand { font-weight:700; font-size:1.05rem; display:flex; align-items:center; gap:8px; }
+  .pill { background:rgba(255,255,255,0.08); border:1px solid var(--accent); color:var(--accent); font-size:0.75rem; padding:2px 8px; border-radius:99px; }
+  .controls { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  input, select, textarea { background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; padding:7px 10px; font-size:0.85rem; outline:none; }
+  input:focus, select:focus, textarea:focus { border-color:var(--accent); }
+  main { display:grid; grid-template-columns:270px 1fr 270px; flex:1; overflow:hidden; }
+  aside, .right-panel { background:var(--panel); border-right:1px solid var(--border); padding:14px; display:flex; flex-direction:column; gap:10px; overflow-y:auto; }
+  .right-panel { border-right:none; border-left:1px solid var(--border); }
+  h4 { margin:0; font-size:0.75rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); }
+  .skill-btn { background:transparent; border:1px solid transparent; color:var(--text); text-align:left; padding:9px 10px; border-radius:8px; cursor:pointer; width:100%; }
+  .skill-btn:hover { background:rgba(255,255,255,0.04); }
+  .skill-btn.active { background:rgba(255,255,255,0.07); border-color:var(--accent); }
+  .skill-top { display:flex; justify-content:space-between; align-items:center; font-weight:600; font-size:0.86rem; }
+  .badge { font-size:0.68rem; color:var(--accent); background:rgba(255,255,255,0.06); padding:2px 6px; border-radius:4px; }
+  .skill-desc { display:block; font-size:0.74rem; color:var(--muted); margin-top:3px; }
+  .center { display:flex; flex-direction:column; padding:16px; gap:12px; overflow:hidden; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; }
+  .btn { background:var(--panel); border:1px solid var(--border); color:var(--text); padding:6px 12px; border-radius:6px; cursor:pointer; font-size:0.82rem; }
+  .btn:hover { border-color:var(--accent); }
+  .btn-primary { background:var(--accent); color:#0b0e14; font-weight:700; border:none; padding:8px 18px; }
+  .output { flex:1; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:18px; overflow-y:auto; white-space:pre-wrap; line-height:1.6; font-size:0.92rem; }
+  .prompt-box { display:flex; gap:8px; }
+  .prompt-box textarea { flex:1; height:72px; resize:none; }
+  .hist-item { padding:8px; border:1px solid var(--border); border-radius:6px; cursor:pointer; font-size:0.8rem; display:flex; flex-direction:column; gap:2px; }
+  .hist-item:hover { border-color:var(--accent); }
+  .hist-item span { color:var(--muted); font-size:0.7rem; }
+  #toast { position:fixed; bottom:18px; right:18px; background:var(--accent); color:#0b0e14; font-weight:600; padding:8px 14px; border-radius:6px; opacity:0; transition:0.25s; pointer-events:none; }
+  @media(max-width:960px){ main{ grid-template-columns:1fr; } aside,.right-panel{ display:none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">⚡ OpenClaudia <span class="pill">Mistral AI Edition</span></div>
+  <div class="controls">
+    <select id="modelSelect"><option value="mistral-large-latest">mistral-large-latest</option><option value="mistral-small-latest">mistral-small-latest</option><option value="codestral-latest">codestral-latest</option><option value="open-mistral-nemo">open-mistral-nemo</option></select>
+    <label style="font-size:0.8rem;display:flex;align-items:center;gap:4px;"><input type="checkbox" id="safePrompt"> Safe Prompt</label>
+    <input type="password" id="apiKey" placeholder="Paste API Key..." />
+  </div>
+</header>
+<main>
+  <aside>
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h4>Marketing Skills</h4>
+      <button class="btn" onclick="addNewSkill()" style="padding:3px 8px;">+ New</button>
+    </div>
+    <input type="text" id="searchSkill" placeholder="Filter skills..." oninput="renderSkills()" />
+    <div id="skillList" style="display:flex;flex-direction:column;gap:4px;"></div>
+  </aside>
+  <section class="center">
+    <div class="toolbar">
+      <strong id="activeSkillTitle">🔍 SEO Content Audit</strong>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn" onclick="chainOutput()">🔗 Chain -> Next</button>
+        <button class="btn" onclick="copyOutput()">📋 Copy</button>
+        <button class="btn" onclick="downloadMd()">⬇️ .MD</button>
+      </div>
+    </div>
+    <div class="output" id="output">Ready. Enter your API key above, configure your Brand Profile on the right, and run any OpenClaudia skill below.</div>
+    <div class="prompt-box">
+      <textarea id="userInput" placeholder="Describe your product, URL, campaign goal, or paste draft content..."></textarea>
+      <button class="btn btn-primary" id="runBtn" onclick="executeSkill()">Run Skill</button>
+    </div>
+  </section>
+  <section class="right-panel">
+    <h4>Brand Profile</h4>
+    <input type="text" id="brandName" placeholder="Brand / Product Name" />
+    <input type="text" id="brandAudience" placeholder="Target Audience" />
+    <input type="text" id="brandTone" placeholder="Tone of Voice" />
+    <h4 style="margin-top:8px;">Active SKILL.md Prompt</h4>
+    <textarea id="skillPromptEditor" style="height:130px;resize:vertical;font-size:0.78rem;"></textarea>
+    <button class="btn" onclick="saveCustomSkill()">Save Prompt Edits</button>
+    <h4 style="margin-top:8px;">Run History</h4>
+    <div id="historyList" style="display:flex;flex-direction:column;gap:6px;"></div>
+  </section>
+</main>
+<div id="toast"></div>
+<script>
+const STORAGE_PREFIX = "oc_mistral_";
+
+const SKILLS = [
+  { id: "seo-audit", cat: "SEO", name: "🔍 SEO Content Audit", desc: "Keywords, meta tags & H1-H3 outline", prompt: "You are an expert SEO strategist running the OpenClaudia SEO Audit skill. Provide: 1) Primary & secondary keywords, 2) Optimized Title Tag & Meta Description, 3) H1-H3 structure, 4) On-page SEO fixes." },
+  { id: "blog-writer", cat: "Content", name: "✍️ Viral Blog Post", desc: "High-retention structured article", prompt: "You are a senior content marketer running the OpenClaudia Blog Writer skill. Write a skimmable, engaging blog post with a strong hook, clear H2/H3 subheadings, bullet points, real examples, and a CTA." },
+  { id: "social-cal", cat: "Social", name: "📅 7-Day Social Calendar", desc: "Posts for LinkedIn, X & Instagram", prompt: "You are a social growth lead running the OpenClaudia Social Calendar skill. Build a 7-day multi-platform content calendar with hooks, copy, visual ideas, and hashtags for LinkedIn, X, and Instagram." },
+  { id: "ad-copy", cat: "Ads", name: "🎯 High-Converting Ads", desc: "3 direct-response A/B variations", prompt: "You are a direct-response copywriter running the OpenClaudia Ad Copy skill. Write 3 ad variations (PAS, Benefit-Driven, Social Proof) with headlines, primary copy, and CTAs." },
+  { id: "landing-page", cat: "CRO", name: "🚀 Landing Page Copy", desc: "Hero, value props, FAQ & CTA", prompt: "You are a CRO copywriter running the OpenClaudia Landing Page skill. Write complete landing page copy: Hero Headline + Subheadline, 3 Value Propositions, Social Proof block, Objection-Handling FAQ, and Final CTA." },
+  { id: "email-seq", cat: "Email", name: "📧 5-Email Welcome Drip", desc: "Nurture sequence from signup to sale", prompt: "You are a lifecycle email strategist running the OpenClaudia Welcome Sequence skill. Write a 5-email onboarding & conversion sequence with subject lines, preview text, body copy, and CTAs." },
+  { id: "cold-outreach", cat: "Sales", name: "🤝 B2B Cold Outreach", desc: "Personalized email + LinkedIn DM", prompt: "You are an outbound B2B specialist running the OpenClaudia Cold Outreach skill. Write 3 cold email angles plus a 2-step LinkedIn follow-up sequence." },
+  { id: "competitor-gap", cat: "Strategy", name: "⚔️ Competitor Positioning", desc: "Differentiation matrix & battlecard", prompt: "You are a product marketing strategist running the OpenClaudia Competitor Positioning skill. Build a positioning matrix, differentiators, objection handlers, and a sales battlecard." },
+  { id: "video-script", cat: "Video", name: "🎬 Short-Form Video Script", desc: "60s TikTok/Reels/Shorts hook script", prompt: "You are a viral short-form video producer running the OpenClaudia Video Script skill. Write a 60-second vertical video script with 3 hook options, visual cues, B-roll notes, and CTA." },
+  { id: "pr-launch", cat: "PR", name: "📣 Product Launch Kit", desc: "Press release + Product Hunt copy", prompt: "You are a launch strategist running the OpenClaudia Launch Kit skill. Write a press release, Product Hunt tagline/first comment, and launch-day announcement thread." },
+  { id: "newsletter", cat: "Content", name: "📰 Weekly Newsletter", desc: "Curated insights + story framework", prompt: "You are an editorial newsletter writer running the OpenClaudia Newsletter skill. Draft an engaging newsletter with 3 subject lines, an opening story hook, key takeaways, and a soft CTA." },
+  { id: "cro-audit", cat: "CRO", name: "📈 Funnel & CRO Audit", desc: "Friction points & A/B test hypotheses", prompt: "You are a conversion optimization specialist running the OpenClaudia CRO Audit skill. Identify funnel drop-off risks and provide 5 prioritized A/B test hypotheses." }
+];
+
+let state = {
+  skills: JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'skills')) || SKILLS,
+  activeId: 'seo-audit',
+  history: JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'history')) || [],
+  brand: JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'brand')) || { name: '', audience: '', tone: 'Clear, authoritative, actionable' },
+  lastOutput: ''
+};
+
+function saveState() {
+  localStorage.setItem(STORAGE_PREFIX + 'skills', JSON.stringify(state.skills));
+  localStorage.setItem(STORAGE_PREFIX + 'history', JSON.stringify(state.history.slice(0, 25)));
+  localStorage.setItem(STORAGE_PREFIX + 'brand', JSON.stringify(state.brand));
+}
+
+function initUI() {
+  document.getElementById('apiKey').value = localStorage.getItem(STORAGE_PREFIX + 'key') || '';
+  document.getElementById('apiKey').addEventListener('input', e => localStorage.setItem(STORAGE_PREFIX + 'key', e.target.value.trim()));
+  document.getElementById('brandName').value = state.brand.name;
+  document.getElementById('brandAudience').value = state.brand.audience;
+  document.getElementById('brandTone').value = state.brand.tone;
+  ['brandName','brandAudience','brandTone'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      state.brand = {
+        name: document.getElementById('brandName').value,
+        audience: document.getElementById('brandAudience').value,
+        tone: document.getElementById('brandTone').value
+      };
+      saveState();
+    });
+  });
+  renderSkills();
+  selectSkill(state.activeId);
+  renderHistory();
+}
+
+function renderSkills() {
+  const q = document.getElementById('searchSkill').value.toLowerCase();
+  const list = document.getElementById('skillList');
+  list.innerHTML = '';
+  state.skills.filter(s => s.name.toLowerCase().includes(q) || s.cat.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q)).forEach(s => {
+    const btn = document.createElement('button');
+    btn.className = 'skill-btn' + (s.id === state.activeId ? ' active' : '');
+    btn.innerHTML = `<div class="skill-top"><span>${s.name}</span><span class="badge">${s.cat}</span></div><span class="skill-desc">${s.desc}</span>`;
+    btn.onclick = () => selectSkill(s.id);
+    list.appendChild(btn);
+  });
+}
+
+function selectSkill(id) {
+  state.activeId = id;
+  const s = state.skills.find(x => x.id === id) || state.skills[0];
+  document.getElementById('activeSkillTitle').textContent = s.name;
+  document.getElementById('skillPromptEditor').value = s.prompt;
+  renderSkills();
+}
+
+function saveCustomSkill() {
+  const s = state.skills.find(x => x.id === state.activeId);
+  if (s) {
+    s.prompt = document.getElementById('skillPromptEditor').value;
+    saveState();
+    toast('Skill prompt saved locally');
+  }
+}
+
+function addNewSkill() {
+  const name = prompt('New Skill Name (e.g., 🎙️ Podcast Outline):');
+  if (!name) return;
+  const cat = prompt('Category (SEO, Content, Social, Ads, Email, Strategy):', 'Custom') || 'Custom';
+  const desc = prompt('Short description:', 'Custom marketing workflow') || 'Custom workflow';
+  const id = 'custom-' + Date.now();
+  state.skills.unshift({ id, cat, name, desc, prompt: 'You are an expert marketing strategist. Help the user with ' + name });
+  saveState();
+  selectSkill(id);
+}
+
+function chainOutput() {
+  if (!state.lastOutput) return toast('Run a skill first to chain its output');
+  document.getElementById('userInput').value = 'Build upon this previous output:\n\n' + state.lastOutput;
+  toast('Output copied into input box — select next skill and click Run');
+}
+
+function copyOutput() {
+  if (!state.lastOutput) return;
+  navigator.clipboard.writeText(state.lastOutput);
+  toast('Copied Markdown to clipboard');
+}
+
+function downloadMd() {
+  if (!state.lastOutput) return;
+  const blob = new Blob([state.lastOutput], { type: 'text/markdown' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `openclaudia-${state.activeId}-${Date.now()}.md`;
+  a.click();
+}
+
+function renderHistory() {
+  const box = document.getElementById('historyList');
+  box.innerHTML = state.history.length ? '' : '<div class="muted" style="font-size:0.8rem;">No runs yet.</div>';
+  state.history.forEach((h, i) => {
+    const div = document.createElement('div');
+    div.className = 'hist-item';
+    div.innerHTML = `<strong>${h.skill}</strong><span>${h.time}</span>`;
+    div.onclick = () => {
+      state.lastOutput = h.output;
+      document.getElementById('output').textContent = h.output;
+    };
+    box.appendChild(div);
+  });
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.opacity = 1;
+  setTimeout(() => t.style.opacity = 0, 2400);
+}
+
+function buildSystemPrompt() {
+  const base = document.getElementById('skillPromptEditor').value;
+  const b = state.brand;
+  let ctx = '';
+  if (b.name || b.audience || b.tone) {
+    ctx = `\n\n[BRAND PROFILE]\nBrand: ${b.name || 'N/A'}\nTarget Audience: ${b.audience || 'N/A'}\nBrand Voice/Tone: ${b.tone || 'N/A'}`;
+  }
+  return base + ctx;
+}
+
+
+async function executeSkill() {
+  const key = document.getElementById('apiKey').value.trim();
+  const model = document.getElementById('modelSelect').value;
+  const safePrompt = document.getElementById('safePrompt').checked;
+  const userText = document.getElementById('userInput').value.trim();
+  if (!key) return toast('Enter your Mistral API key first');
+  if (!userText) return toast('Enter a prompt first');
+  const btn = document.getElementById('runBtn');
+  const out = document.getElementById('output');
+  btn.disabled = true; out.textContent = 'Running ' + model + '...';
+  try {
+    const res = await fetch('https://api.mistral.ai/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+      body: JSON.stringify({
+        model, safe_prompt: safePrompt,
+        messages: [{ role: 'system', content: buildSystemPrompt() }, { role: 'user', content: userText }]
+      })
+    });
+    const data = await res.json();
+    if (data.error || data.message) throw new Error(data.error?.message || data.message);
+    state.lastOutput = data.choices[0].message.content;
+    out.textContent = state.lastOutput;
+    state.history.unshift({ skill: document.getElementById('activeSkillTitle').textContent, time: new Date().toLocaleTimeString(), output: state.lastOutput });
+    saveState(); renderHistory();
+  } catch (e) { out.textContent = 'Error: ' + e.message; }
+  finally { btn.disabled = false; }
+}
+
+window.onload = initUI;
+</script>
+</body>
+</html>

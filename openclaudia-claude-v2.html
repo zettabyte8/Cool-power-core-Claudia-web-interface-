@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenClaudia Claude — OpenClaudia v2</title>
+<style>
+  :root {
+    --bg: #0d1017; --surface: #161b26; --border: #262e3f;
+    --text: #e2e8f0; --muted: #94a3b8; --accent: #f59e0b; --accent-hover: #d97706;
+  }
+  body.light {
+    --bg: #f8fafc; --surface: #ffffff; --border: #cbd5e1;
+    --text: #0f172a; --muted: #475569;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; }
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .brand { font-weight: 700; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
+  .pill { background: #d97706; color: #fff; font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  select, input[type="password"], input[type="text"] {
+    background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 10px; border-radius: 6px; font-size: 0.85rem; outline: none;
+  }
+  button { cursor: pointer; border-radius: 6px; font-size: 0.85rem; padding: 6px 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #fff; border: none; font-weight: 600; }
+  button.primary:hover { background: var(--accent-hover); }
+  main { display: flex; flex: 1; overflow: hidden; }
+  aside { width: 270px; background: var(--surface); border-right: 1px solid var(--border); padding: 12px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+  .skill-btn { background: transparent; border: 1px solid transparent; color: var(--text); text-align: left; padding: 8px 10px; border-radius: 8px; width: 100%; }
+  .skill-btn:hover { background: rgba(255,255,255,0.04); }
+  .skill-btn.active { border-color: var(--accent); background: rgba(255,255,255,0.06); font-weight: 600; }
+  .skill-cat { font-size: 0.68rem; text-transform: uppercase; color: var(--accent); display: block; }
+  .workspace { flex: 1; display: flex; flex-direction: column; padding: 16px; gap: 12px; overflow-y: auto; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; background: var(--surface); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); }
+  .output-box { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; overflow-y: auto; white-space: pre-wrap; line-height: 1.6; font-size: 0.94rem; }
+  .input-row { display: flex; gap: 10px; }
+  textarea { flex: 1; background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 10px; font-size: 0.92rem; resize: none; height: 74px; outline: none; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+  .modal.open { display: flex; }
+  .modal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 12px; }
+  .modal-card textarea { height: 150px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">⚡ OpenClaudia Claude <span class="pill">v2.0</span></div>
+  <div class="controls">
+    <select id="modelSelect"><option value="claude-sonnet-4-20250514">claude-sonnet-4-20250514</option>
+<option value="claude-3-7-sonnet-20250219">claude-3-7-sonnet-20250219</option>
+<option value="claude-3-5-haiku-20241022">claude-3-5-haiku-20241022</option></select>
+    <label style="font-size:0.82rem;display:flex;align-items:center;gap:4px;"><input type="checkbox" id="extThink" /> Extended Thinking</label>
+    <input type="password" id="apiKey" placeholder="Paste API Key..." />
+    <button onclick="openModal('brandModal')">Brand Profile</button>
+    <button onclick="openModal('skillModal')">Edit Skill</button>
+    <button onclick="toggleTheme()">Theme</button>
+  </div>
+</header>
+<main>
+  <aside>
+    <input type="text" id="skillSearch" placeholder="Filter 12 skills..." oninput="renderSkills()" />
+    <div id="skillList"></div>
+  </aside>
+  <section class="workspace">
+    <div class="toolbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button onclick="copyOutput()">Copy</button>
+        <button onclick="downloadMd()">Export .md</button>
+        <button onclick="chainOutput()">Chain Output → Next Skill</button>
+        <button onclick="exportBackup()">Backup JSON</button>
+      </div>
+      <span id="stats" style="font-size:0.8rem;color:var(--muted);">0 words</span>
+    </div>
+    <div class="output-box" id="output">Ready. Enter your API key above, select a skill on the left, and run your workflow.</div>
+    <div class="input-row">
+      <textarea id="userInput" placeholder="Describe your product, URL, campaign goal, or paste chained output..."></textarea>
+      <button class="primary" id="runBtn" onclick="runSkill()" style="padding:0 22px;">Run Skill</button>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="brandModal">
+  <div class="modal-card">
+    <h3 style="margin:0;">Persistent Brand Profile</h3>
+    <input type="text" id="brandName" placeholder="Brand / Product Name" />
+    <input type="text" id="brandAudience" placeholder="Target Audience (e.g., B2B SaaS founders)" />
+    <input type="text" id="brandTone" placeholder="Brand Voice / Tone (e.g., Direct, witty, authoritative)" />
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button onclick="closeModal('brandModal')">Cancel</button>
+      <button class="primary" onclick="saveBrand()">Save Profile</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="skillModal">
+  <div class="modal-card">
+    <h3 style="margin:0;">Edit Active SKILL.md Prompt</h3>
+    <input type="text" id="editSkillName" />
+    <textarea id="editSkillPrompt"></textarea>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button onclick="closeModal('skillModal')">Cancel</button>
+      <button class="primary" onclick="saveSkillEdit()">Save Skill</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PREFIX = "oc_claude_v2_";
+const DEFAULT_SKILLS = [
+  { id: "seo-audit", cat: "SEO", name: "SEO Content Audit", prompt: "You are an expert SEO strategist running OpenClaudia SEO Audit. Provide target keywords, optimized Title & Meta Description, H1-H3 outline, and on-page improvements." },
+  { id: "keyword-cluster", cat: "SEO", name: "Topic & Keyword Cluster", prompt: "Build a pillar-and-spoke SEO keyword cluster with search intent, difficulty tier, and internal linking plan." },
+  { id: "viral-blog", cat: "Content", name: "Viral Blog Post", prompt: "Write a high-retention, skimmable blog post with a compelling hook, clear H2/H3 structure, actionable takeaways, and strong CTA." },
+  { id: "landing-page", cat: "CRO", name: "Landing Page Copy", prompt: "Write full conversion-focused landing page copy: Hero headline/subhead, 3 value props, social proof block, FAQ, and final CTA." },
+  { id: "ad-copy", cat: "Ads", name: "High-Converting Ad Variations", prompt: "Generate 3 distinct direct-response ad variations (PAS, Benefit-Driven, Curiosity) with headlines, primary text, and CTA." },
+  { id: "social-cal", cat: "Social", name: "7-Day Social Calendar", prompt: "Create a 7-day multi-platform social content calendar for X, LinkedIn, and Instagram with hooks, copy, and visual prompts." },
+  { id: "email-seq", cat: "Email", name: "5-Email Welcome Sequence", prompt: "Write a 5-part onboarding/nurture email sequence with subject lines, preview text, body copy, and conversion CTAs." },
+  { id: "cold-outreach", cat: "Outbound", name: "Cold Email & LinkedIn DM", prompt: "Write 3 personalized cold outreach templates (short punchy, value-first, case-study angle) plus 2 follow-ups." },
+  { id: "competitor-battle", cat: "Strategy", name: "Competitor Battlecard", prompt: "Create a sales & marketing competitor battlecard covering positioning, strengths/weaknesses, objection handling, and win themes." },
+  { id: "product-launch", cat: "Strategy", name: "Product Hunt Launch Kit", prompt: "Generate a complete launch kit: tagline, maker comment, launch tweet thread, and community announcement post." },
+  { id: "press-release", cat: "PR", name: "Press Release & Media Pitch", prompt: "Write an AP-style press release plus a concise journalist pitch email." },
+  { id: "cro-audit", cat: "CRO", name: "Copy Critique & Rewrite", prompt: "Audit the provided copy for clarity, friction, and persuasion gaps, then deliver a high-converting rewrite." }
+];
+
+let skills = JSON.parse(localStorage.getItem(PREFIX + "skills")) || DEFAULT_SKILLS;
+let activeIdx = 0;
+let historyLog = JSON.parse(localStorage.getItem(PREFIX + "history")) || [];
+
+const apiKeyEl = document.getElementById("apiKey");
+apiKeyEl.value = localStorage.getItem(PREFIX + "key") || "";
+apiKeyEl.addEventListener("change", () => localStorage.setItem(PREFIX + "key", apiKeyEl.value.trim()));
+
+const brand = JSON.parse(localStorage.getItem(PREFIX + "brand")) || { name: "", audience: "", tone: "" };
+document.getElementById("brandName").value = brand.name;
+document.getElementById("brandAudience").value = brand.audience;
+document.getElementById("brandTone").value = brand.tone;
+
+function renderSkills() {
+  const q = document.getElementById("skillSearch").value.toLowerCase();
+  const list = document.getElementById("skillList");
+  list.innerHTML = "";
+  skills.forEach((s, i) => {
+    if (q && !s.name.toLowerCase().includes(q) && !s.cat.toLowerCase().includes(q)) return;
+    const btn = document.createElement("button");
+    btn.className = "skill-btn" + (i === activeIdx ? " active" : "");
+    btn.innerHTML = `<span class="skill-cat">${s.cat}</span>${s.name}`;
+    btn.onclick = () => { activeIdx = i; renderSkills(); };
+    list.appendChild(btn);
+  });
+}
+renderSkills();
+
+function openModal(id) {
+  if (id === "skillModal") {
+    document.getElementById("editSkillName").value = skills[activeIdx].name;
+    document.getElementById("editSkillPrompt").value = skills[activeIdx].prompt;
+  }
+  document.getElementById(id).classList.add("open");
+}
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+function saveBrand() {
+  brand.name = document.getElementById("brandName").value.trim();
+  brand.audience = document.getElementById("brandAudience").value.trim();
+  brand.tone = document.getElementById("brandTone").value.trim();
+  localStorage.setItem(PREFIX + "brand", JSON.stringify(brand));
+  closeModal("brandModal");
+}
+function saveSkillEdit() {
+  skills[activeIdx].name = document.getElementById("editSkillName").value.trim() || skills[activeIdx].name;
+  skills[activeIdx].prompt = document.getElementById("editSkillPrompt").value.trim() || skills[activeIdx].prompt;
+  localStorage.setItem(PREFIX + "skills", JSON.stringify(skills));
+  renderSkills();
+  closeModal("skillModal");
+}
+function toggleTheme() { document.body.classList.toggle("light"); }
+function updateStats(text) {
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  document.getElementById("stats").textContent = `${words} words · ${text.length} chars`;
+}
+function copyOutput() { navigator.clipboard.writeText(document.getElementById("output").textContent); }
+function downloadMd() {
+  const blob = new Blob([document.getElementById("output").textContent], { type: "text/markdown" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${skills[activeIdx].id}-output.md`;
+  a.click();
+}
+function chainOutput() {
+  document.getElementById("userInput").value = "Build upon this previous output:\n\n" + document.getElementById("output").textContent;
+}
+function exportBackup() {
+  const data = JSON.stringify({ brand, skills, history: historyLog }, null, 2);
+  const blob = new Blob([data], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${PREFIX}backup.json`;
+  a.click();
+}
+
+async function runSkill() {
+  const key = apiKeyEl.value.trim();
+  const model = document.getElementById("modelSelect").value;
+  const userText = document.getElementById("userInput").value.trim();
+  const outEl = document.getElementById("output");
+  const btn = document.getElementById("runBtn");
+  if (!key) { outEl.textContent = "Please enter your API key in the top bar."; return; }
+  if (!userText) { outEl.textContent = "Please enter a prompt or topic below."; return; }
+
+  let sysPrompt = skills[activeIdx].prompt;
+  if (brand.name || brand.audience || brand.tone) {
+    sysPrompt += `\n\nBrand Context — Name: ${brand.name || "N/A"}, Target Audience: ${brand.audience || "N/A"}, Tone: ${brand.tone || "N/A"}.`;
+  }
+
+  btn.disabled = true;
+  outEl.textContent = "Generating response...";
+  try {
+    
+    const bodyObj = {
+      model,
+      max_tokens: 4096,
+      system: sysPrompt,
+      messages: [{ role: "user", content: userText }]
+    };
+    if (document.getElementById("extThink").checked) {
+      bodyObj.max_tokens = 8192;
+      bodyObj.thinking = { type: "enabled", budget_tokens: 4000 };
+    }
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": key,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify(bodyObj)
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    const resultText = data.content?.filter(b => b.type === "text").map(b => b.text).join("\n\n") || "No output returned.";
+    
+    outEl.textContent = resultText;
+    updateStats(resultText);
+    historyLog.unshift({ time: new Date().toISOString(), skill: skills[activeIdx].name, output: resultText });
+    localStorage.setItem(PREFIX + "history", JSON.stringify(historyLog.slice(0, 30)));
+  } catch (e) {
+    outEl.textContent = "Error: " + e.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+</script>
+</body>
+</html>

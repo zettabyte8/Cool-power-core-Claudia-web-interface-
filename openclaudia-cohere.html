@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenClaudia — Cohere Edition</title>
+<style>
+:root { --accent:#39594d; --accent-soft:rgba(57,89,77,0.28); }
+
+:root { --bg:#0d1017; --surface:#151923; --surface2:#1e2433; --border:#2b3245; --text:#f1f5f9; --muted:#94a3b8; }
+* { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+body { margin:0; background:var(--bg); color:var(--text); display:flex; flex-direction:column; height:100vh; }
+header { background:var(--surface); border-bottom:1px solid var(--border); padding:10px 18px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+.brand { font-weight:700; font-size:1.05rem; display:flex; align-items:center; gap:8px; }
+.badge { font-size:0.72rem; padding:2px 8px; border-radius:99px; background:var(--accent-soft); color:var(--accent); border:1px solid var(--accent); font-weight:600; }
+.controls { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+select, input[type="password"], input[type="text"] { background:var(--bg); border:1px solid var(--border); color:var(--text); padding:7px 10px; border-radius:6px; font-size:0.85rem; outline:none; }
+select:focus, input:focus, textarea:focus { border-color:var(--accent); }
+label.chk { display:flex; align-items:center; gap:5px; font-size:0.82rem; color:var(--muted); cursor:pointer; background:var(--bg); padding:6px 10px; border-radius:6px; border:1px solid var(--border); }
+main { display:flex; flex:1; overflow:hidden; }
+aside { width:270px; background:var(--surface); border-right:1px solid var(--border); padding:14px; display:flex; flex-direction:column; gap:8px; overflow-y:auto; }
+aside h3 { margin:4px 0; font-size:0.75rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); }
+.skill-btn { background:transparent; border:1px solid transparent; color:var(--text); text-align:left; padding:9px 11px; border-radius:8px; cursor:pointer; font-size:0.88rem; transition:0.15s; }
+.skill-btn:hover { background:var(--surface2); }
+.skill-btn.active { background:var(--accent-soft); border-color:var(--accent); font-weight:600; }
+.skill-desc { display:block; font-size:0.74rem; color:var(--muted); font-weight:400; margin-top:2px; }
+.workspace { flex:1; display:flex; flex-direction:column; padding:16px; gap:12px; overflow:hidden; }
+.bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; background:var(--surface); border:1px solid var(--border); padding:10px 12px; border-radius:8px; }
+.bar input { flex:1; min-width:140px; }
+.btn { background:var(--surface2); border:1px solid var(--border); color:var(--text); padding:6px 11px; border-radius:6px; font-size:0.8rem; cursor:pointer; }
+.btn:hover { border-color:var(--accent); }
+.btn-primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; padding:0 20px; font-size:0.9rem; }
+.btn-primary:disabled { opacity:0.5; cursor:not-allowed; }
+.editor-drawer { display:none; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:10px; }
+.editor-drawer.open { display:block; }
+.editor-drawer textarea { width:100%; height:90px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; padding:8px; font-size:0.82rem; font-family:monospace; }
+.output { flex:1; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:18px; overflow-y:auto; white-space:pre-wrap; line-height:1.6; font-size:0.93rem; }
+.input-row { display:flex; gap:10px; }
+.input-row textarea { flex:1; height:68px; background:var(--surface); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px; font-size:0.92rem; resize:none; outline:none; }
+@media (max-width:768px) { main { flex-direction:column; } aside { width:100%; height:140px; border-right:none; border-bottom:1px solid var(--border); } }
+
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">⚡ <span>OpenClaudia — Cohere Edition</span> <span class="badge">Cohere v2 API</span></div>
+  <div class="controls">
+    <select id="modelSelect">
+      <option value="command-a-03-2025">command-a-03-2025</option>
+      <option value="command-r-plus-08-2024">command-r-plus-08-2024</option>
+      <option value="command-r-08-2024">command-r-08-2024</option>
+    </select>
+    
+    <input type="password" id="apiKey" placeholder="Paste API Key..." />
+  </div>
+</header>
+<main>
+  <aside id="skillList"><h3>Marketing Skills (12)</h3></aside>
+  <section class="workspace">
+    <div class="bar">
+      <input type="text" id="brandName" placeholder="Brand Name" />
+      <input type="text" id="brandAudience" placeholder="Target Audience" />
+      <input type="text" id="brandTone" placeholder="Tone (e.g. Bold, Technical)" />
+      <button class="btn" onclick="toggleEditor()">Edit SKILL.md</button>
+      <button class="btn" onclick="chainOutput()">Chain Output →</button>
+      <button class="btn" onclick="exportMd()">Export .md</button>
+    </div>
+    <div class="editor-drawer" id="editorDrawer">
+      <textarea id="skillPromptEditor"></textarea>
+    </div>
+    <div class="output" id="output">Ready. Enter your API key above, configure your optional Brand Profile, select a skill, and run.</div>
+    <div class="input-row">
+      <textarea id="userInput" placeholder="Describe your product, URL, campaign goal, or paste content to audit..."></textarea>
+      <button class="btn btn-primary" id="runBtn" onclick="runSkill()">Run Skill</button>
+    </div>
+  </section>
+</main>
+<script>
+const PREFIX = "oc_cohere_";
+
+const DEFAULT_SKILLS = [
+  { id:"seo-audit", name:"SEO Content Audit", desc:"Keywords, meta tags & H1-H3 outline", prompt:"You are an SEO strategist running OpenClaudia SEO Audit. Provide: 1) Primary & secondary keywords, 2) Title Tag (<60 chars) & Meta Description (<155 chars), 3) Recommended H1-H3 heading hierarchy, and 4) Actionable on-page SEO fixes." },
+  { id:"blog-writer", name:"Viral Blog Post", desc:"Structured high-retention article", prompt:"You are a content marketer running OpenClaudia Blog Writer. Write a crisp, scannable blog post with an engaging hook, clear H2/H3 subheadings, bullet points, real-world examples, and a strong CTA." },
+  { id:"social-cal", name:"7-Day Social Calendar", desc:"Posts for X, LinkedIn & Instagram", prompt:"You are a social growth lead running OpenClaudia Social Calendar. Build a 7-day multi-platform content plan with hooks, copy, visual concepts, and hashtags for LinkedIn, X, and Instagram." },
+  { id:"ad-copy", name:"High-Converting Ads", desc:"PAS, Benefit & Social Proof variants", prompt:"You are a direct-response copywriter running OpenClaudia Ad Copy. Create 3 distinct ad variations (Pain-Agitate-Solve, Benefit-Driven, Social Proof) with headlines, primary text, and CTA." },
+  { id:"landing-page", name:"Landing Page Copy", desc:"Hero, value props, FAQ & CTA", prompt:"You are a CRO specialist running OpenClaudia Landing Page. Write complete landing page copy: Hero Headline + Subheadline, 3 Core Value Propositions, Social Proof block, Objection-Handling FAQ, and Final CTA." },
+  { id:"email-seq", name:"5-Email Welcome Drip", desc:"Onboarding & conversion sequence", prompt:"You are a lifecycle marketer running OpenClaudia Email Sequence. Write a 5-email onboarding sequence with subject lines, preview text, body copy, and CTAs." },
+  { id:"cold-outreach", name:"B2B Cold Outreach", desc:"3-touch personalized email & LinkedIn", prompt:"You are a B2B growth strategist running OpenClaudia Cold Outreach. Write a 3-step outreach sequence (Initial Email, Value Follow-up, Breakup Email) plus a short LinkedIn connection note." },
+  { id:"competitor", name:"Competitor Teardown", desc:"Positioning gaps & battlecard", prompt:"You are a product marketer running OpenClaudia Competitor Teardown. Analyze competitors in the user's space and output: Positioning Matrix, Key Weaknesses, Differentiators, and Sales Battlecard objections." },
+  { id:"product-hunt", name:"Product Hunt Launch", desc:"Tagline, maker comment & checklist", prompt:"You are a launch strategist running OpenClaudia Product Hunt Launch. Generate: 5 punchy taglines (<60 chars), product description, First Maker Comment, and launch-day checklist." },
+  { id:"video-script", name:"Short-Form Video Script", desc:"60s TikTok / Reels / Shorts script", prompt:"You are a viral video producer running OpenClaudia Video Script. Write a 60-second vertical video script with 0-3s visual/verbal hook, retention beats, B-roll cues, and CTA." },
+  { id:"press-release", name:"Press Release", desc:"AP-style announcement & boilerplate", prompt:"You are a PR director running OpenClaudia Press Release. Write a media-ready press release with headline, dateline, lead paragraph, executive quote, key facts, and boilerplate." },
+  { id:"growth-audit", name:"90-Day Growth Roadmap", desc:"Acquisition channels & KPIs", prompt:"You are a fractional CMO running OpenClaudia Growth Roadmap. Build a 90-day growth plan broken into Days 1-30, 31-60, and 61-90 with prioritized channels, experiments, and KPIs." }
+];
+
+let skills = JSON.parse(localStorage.getItem(PREFIX + "skills") || "null") || DEFAULT_SKILLS;
+let activeIdx = 0;
+
+const apiKeyEl = document.getElementById("apiKey");
+const brandNameEl = document.getElementById("brandName");
+const brandAudEl = document.getElementById("brandAudience");
+const brandToneEl = document.getElementById("brandTone");
+const promptEditorEl = document.getElementById("skillPromptEditor");
+const outputEl = document.getElementById("output");
+
+apiKeyEl.value = localStorage.getItem(PREFIX + "key") || "";
+brandNameEl.value = localStorage.getItem(PREFIX + "b_name") || "";
+brandAudEl.value = localStorage.getItem(PREFIX + "b_aud") || "";
+brandToneEl.value = localStorage.getItem(PREFIX + "b_tone") || "";
+
+apiKeyEl.onchange = () => localStorage.setItem(PREFIX + "key", apiKeyEl.value.trim());
+brandNameEl.onchange = () => localStorage.setItem(PREFIX + "b_name", brandNameEl.value.trim());
+brandAudEl.onchange = () => localStorage.setItem(PREFIX + "b_aud", brandAudEl.value.trim());
+brandToneEl.onchange = () => localStorage.setItem(PREFIX + "b_tone", brandToneEl.value.trim());
+
+function renderSkills() {
+  const list = document.getElementById("skillList");
+  list.innerHTML = "<h3>Marketing Skills (" + skills.length + ")</h3>";
+  skills.forEach((s, i) => {
+    const btn = document.createElement("button");
+    btn.className = "skill-btn" + (i === activeIdx ? " active" : "");
+    btn.innerHTML = s.name + '<span class="skill-desc">' + s.desc + '</span>';
+    btn.onclick = () => { activeIdx = i; promptEditorEl.value = skills[activeIdx].prompt; renderSkills(); };
+    list.appendChild(btn);
+  });
+}
+promptEditorEl.value = skills[0].prompt;
+promptEditorEl.oninput = () => {
+  skills[activeIdx].prompt = promptEditorEl.value;
+  localStorage.setItem(PREFIX + "skills", JSON.stringify(skills));
+};
+renderSkills();
+
+function toggleEditor() { document.getElementById("editorDrawer").classList.toggle("open"); }
+function chainOutput() {
+  const txt = outputEl.textContent.trim();
+  if (txt) document.getElementById("userInput").value = "Based on this previous output:\n\n" + txt;
+}
+function exportMd() {
+  const blob = new Blob([outputEl.textContent], { type: "text/markdown" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = skills[activeIdx].id + "-output.md";
+  a.click();
+}
+
+function buildSystemPrompt() {
+  let sys = skills[activeIdx].prompt;
+  const b = [brandNameEl.value.trim(), brandAudEl.value.trim(), brandToneEl.value.trim()];
+  if (b.some(Boolean)) {
+    sys += "\n\nBrand Context — Name: " + (b[0]||"N/A") + " | Audience: " + (b[1]||"N/A") + " | Tone: " + (b[2]||"N/A");
+  }
+  return sys;
+}
+
+async function runSkill() {
+  const apiKey = apiKeyEl.value.trim();
+  const userText = document.getElementById("userInput").value.trim();
+  const model = document.getElementById("modelSelect").value;
+  const runBtn = document.getElementById("runBtn");
+  if (!apiKey) { outputEl.textContent = "Please paste your API key in the top-right box first."; return; }
+  if (!userText) { outputEl.textContent = "Please enter a prompt or topic below."; return; }
+  runBtn.disabled = true;
+  outputEl.textContent = "Running " + skills[activeIdx].name + " on " + model + "...";
+  try {
+    const systemPrompt = buildSystemPrompt();
+    
+    const res = await fetch("https://api.cohere.com/v2/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + apiKey },
+      body: JSON.stringify({
+        model,
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userText }
+        ]
+      })
+    });
+    const data = await res.json();
+    if (data.message && !data.message.content) throw new Error(data.message);
+    const parts = data.message?.content || [];
+    outputEl.textContent = parts.map(p => p.text || "").join("") || "No response.";
+    
+  } catch (err) {
+    outputEl.textContent = "Error: " + err.message;
+  } finally {
+    runBtn.disabled = false;
+  }
+}
+</script>
+</body>
+</html>

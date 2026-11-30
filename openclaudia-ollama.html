@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenClaudia — Local Ollama Edition (Zero API Key)</title>
+<style>
+  :root {
+    --bg: #0b1116; --surface: #121b22; --border: #1e2d3a;
+    --text: #e2e8f0; --muted: #94a3b8; --accent: #10b981; --accent-hover: #059669;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; }
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .brand { font-weight: 700; font-size: 1.05rem; }
+  .brand span { color: var(--accent); }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  input, select { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 7px 10px; border-radius: 7px; font-size: 0.86rem; }
+  button { background: var(--accent); color: #fff; border: none; padding: 8px 14px; border-radius: 7px; font-weight: 600; cursor: pointer; font-size: 0.86rem; }
+  button:hover { background: var(--accent-hover); }
+  button.sec { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  main { display: flex; flex: 1; overflow: hidden; }
+  aside { width: 260px; background: var(--surface); border-right: 1px solid var(--border); padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .skill-btn { background: transparent; border: 1px solid transparent; color: var(--text); text-align: left; padding: 9px 10px; border-radius: 8px; cursor: pointer; }
+  .skill-btn.active { background: rgba(16,185,129,0.15); border-color: var(--accent); }
+  .workspace { flex: 1; display: flex; flex-direction: column; padding: 16px; gap: 12px; }
+  .output { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; overflow-y: auto; white-space: pre-wrap; line-height: 1.6; }
+  .row { display: flex; gap: 10px; }
+  textarea { flex: 1; background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 11px; height: 70px; resize: none; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">🦙 <span>OpenClaudia</span> Local Ollama Edition</div>
+  <div class="controls">
+    <input type="text" id="ollamaUrl" value="http://localhost:11434" style="width:190px;" />
+    <select id="modelSelect"><option value="llama3.2">llama3.2</option></select>
+    <button class="sec" onclick="detectModels()">🔄 Detect Local Models</button>
+    <button class="sec" onclick="downloadMd()">⬇️ Export .MD</button>
+  </div>
+</header>
+<main>
+  <aside id="skillList"></aside>
+  <section class="workspace">
+    <div class="output" id="output">🦙 100% Local & Private OpenClaudia Workspace
+
+1. Make sure Ollama is running locally (run `OLLAMA_ORIGINS=* ollama serve` if browser CORS is blocked).
+2. Click "Detect Local Models" at the top right to auto-populate your installed models.
+3. Choose a marketing skill on the left and run it with zero cloud API keys.</div>
+    <div class="row">
+      <textarea id="userInput" placeholder="Enter your topic, product description, or draft..."></textarea>
+      <button id="runBtn" onclick="runLocal()">Run Local</button>
+    </div>
+  </section>
+</main>
+<script>
+const SKILLS = [
+  { id: "seo-audit", name: "🔍 SEO Content Audit", prompt: "You are an SEO strategist. Provide target keywords, Title Tag, Meta Description, H1-H3 outline, and optimization tips." },
+  { id: "blog-writer", name: "✍️ Viral Blog Post", prompt: "Write an engaging, structured blog post with a strong hook, subheadings, practical takeaways, and CTA." },
+  { id: "social-plan", name: "📅 7-Day Social Plan", prompt: "Create a 7-day social content calendar for LinkedIn and X with hooks and post copy." },
+  { id: "ad-copy", name: "🎯 Direct-Response Ads", prompt: "Write 3 high-converting ad variations (PAS, Benefit, Curiosity) with headlines and primary text." },
+  { id: "landing-page", name: "🚀 Landing Page Copy", prompt: "Write complete landing page copy: Hero, 3 Value Props, Social Proof, FAQ, and Final CTA." },
+  { id: "email-seq", name: "✉️ 5-Part Email Sequence", prompt: "Write a 5-part launch email sequence with subject lines, preview text, and persuasive body copy." }
+];
+let activeSkill = SKILLS[0];
+const list = document.getElementById("skillList");
+SKILLS.forEach((s, i) => {
+  const b = document.createElement("button");
+  b.className = "skill-btn" + (i === 0 ? " active" : "");
+  b.textContent = s.name;
+  b.onclick = () => { document.querySelectorAll(".skill-btn").forEach(x => x.classList.remove("active")); b.classList.add("active"); activeSkill = s; };
+  list.appendChild(b);
+});
+
+async function detectModels() {
+  const base = document.getElementById("ollamaUrl").value.replace(/\/$/, "");
+  const out = document.getElementById("output");
+  try {
+    const r = await fetch(`${base}/api/tags`);
+    const d = await r.json();
+    const sel = document.getElementById("modelSelect");
+    sel.innerHTML = "";
+    (d.models || []).forEach(m => {
+      const opt = document.createElement("option");
+      opt.value = m.name; opt.textContent = m.name;
+      sel.appendChild(opt);
+    });
+    out.textContent = `✅ Found ${d.models?.length || 0} local Ollama model(s).`;
+  } catch (e) {
+    out.textContent = "❌ Could not reach Ollama at " + base + ". Ensure Ollama is running with OLLAMA_ORIGINS=*";
+  }
+}
+
+async function runLocal() {
+  const base = document.getElementById("ollamaUrl").value.replace(/\/$/, "");
+  const model = document.getElementById("modelSelect").value;
+  const prompt = document.getElementById("userInput").value.trim();
+  const out = document.getElementById("output");
+  if (!prompt) return;
+  out.textContent = `⏳ Running ${activeSkill.name} on ${model}...`;
+  try {
+    const r = await fetch(`${base}/api/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model, stream: false,
+        messages: [{ role: "system", content: activeSkill.prompt }, { role: "user", content: prompt }]
+      })
+    });
+    const d = await r.json();
+    out.textContent = d.message?.content || "No output returned.";
+  } catch (e) {
+    out.textContent = "❌ Error: " + e.message;
+  }
+}
+
+function downloadMd() {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([document.getElementById("output").textContent], { type: "text/markdown" }));
+  a.download = `openclaudia-ollama-${activeSkill.id}.md`;
+  a.click();
+}
+</script>
+</body>
+</html>

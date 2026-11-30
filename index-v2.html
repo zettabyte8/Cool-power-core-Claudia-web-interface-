@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenClaudia Web Interfaces — Portal & API Tester</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --surface: #131822;
+    --border: #232b3a;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #f97316;
+    --accent-hover: #ea580c;
+    --success: #10b981;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+  .container { max-width: 1120px; margin: 0 auto; padding: 32px 20px; }
+  header { text-align: center; margin-bottom: 36px; }
+  header h1 { margin: 0 0 10px; font-size: 2.1rem; letter-spacing: -0.02em; }
+  header h1 span { color: var(--accent); }
+  header p { margin: 0 auto; max-width: 640px; color: var(--muted); font-size: 1rem; }
+  .tester-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px; margin-bottom: 36px;
+  }
+  .tester-card h2 { margin: 0 0 6px; font-size: 1.1rem; }
+  .tester-card p { margin: 0 0 14px; font-size: 0.88rem; color: var(--muted); }
+  .tester-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  select, input {
+    background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    padding: 10px 12px; border-radius: 8px; font-size: 0.9rem; outline: none;
+  }
+  input { flex: 1; min-width: 240px; }
+  button {
+    background: var(--accent); color: #fff; border: none; border-radius: 8px;
+    padding: 10px 18px; font-weight: 600; cursor: pointer; font-size: 0.9rem;
+  }
+  button:hover { background: var(--accent-hover); }
+  .status-msg { margin-top: 12px; font-size: 0.88rem; font-weight: 500; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .badge {
+    display: inline-block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 999px; background: rgba(249, 115, 22, 0.15);
+    color: var(--accent); margin-bottom: 10px; width: fit-content;
+  }
+  .card h3 { margin: 0 0 8px; font-size: 1.05rem; }
+  .card p { margin: 0 0 16px; font-size: 0.86rem; color: var(--muted); }
+  .card a {
+    display: inline-block; text-align: center; text-decoration: none;
+    background: rgba(255,255,255,0.06); color: var(--text); padding: 9px 14px;
+    border-radius: 8px; font-weight: 600; font-size: 0.86rem; border: 1px solid var(--border);
+  }
+  .card a:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+  footer { text-align: center; margin-top: 44px; color: var(--muted); font-size: 0.84rem; }
+  footer a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>⚡ <span>OpenClaudia</span> Web Interface Hub</h1>
+    <p>Zero-install, single-file browser workspaces for OpenClaudia marketing skills. Choose an all-in-one studio or a dedicated provider build.</p>
+  </header>
+
+  <section class="tester-card">
+    <h2>🔑 Live API Key & Connection Tester</h2>
+    <p>Verify your API key directly from your browser before launching a workspace. Keys never leave your device.</p>
+    <div class="tester-row">
+      <select id="testProvider">
+        <option value="gemini">Google Gemini</option>
+        <option value="openrouter">OpenRouter</option>
+        <option value="claude">Anthropic Claude</option>
+        <option value="venice">Venice.ai</option>
+        <option value="grok">xAI Grok</option>
+        <option value="ollama">Local Ollama (localhost:11434)</option>
+      </select>
+      <input type="password" id="testKey" placeholder="Paste API key (not needed for Ollama)..." />
+      <button onclick="verifyKey()">Test Connection</button>
+    </div>
+    <div class="status-msg" id="testStatus"></div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <div>
+        <span class="badge">Latest Flagship</span>
+        <h3>Power Core v3</h3>
+        <p>20 skills, automated multi-step pipelines, real-time streaming, Brand Profile, and JSON workspace backup.</p>
+      </div>
+      <a href="openclaudia-power-core-v3.html">Launch Power Core v3 →</a>
+    </div>
+
+    <div class="card">
+      <div>
+        <span class="badge">Multi-Provider</span>
+        <h3>Power Core v2</h3>
+        <p>18 skills with output chaining, custom SKILL.md editor, and unified multi-engine support.</p>
+      </div>
+      <a href="openclaudia-power-core-v2.html">Launch Power Core v2 →</a>
+    </div>
+
+    <div class="card">
+      <div>
+        <span class="badge">Dedicated Engine</span>
+        <h3>Google Gemini Edition</h3>
+        <p>Tailored for Gemini 2.5 Flash & Pro with native Google Search Grounding toggle.</p>
+      </div>
+      <a href="openclaudia-gemini.html">Launch Gemini Edition →</a>
+    </div>
+
+    <div class="card">
+      <div>
+        <span class="badge">Dedicated Engine</span>
+        <h3>Anthropic Claude Edition</h3>
+        <p>Direct browser CORS adapter for Claude Sonnet 4 & 3.7 with Extended Thinking toggle.</p>
+      </div>
+      <a href="openclaudia-claude.html">Launch Claude Edition →</a>
+    </div>
+
+    <div class="card">
+      <div>
+        <span class="badge">Private AI</span>
+        <h3>Venice.ai Edition</h3>
+        <p>Zero-data-retention adapter for Llama 3.3 & DeepSeek R1 with Web Search & raw prompt toggles.</p>
+      </div>
+      <a href="openclaudia-venice.html">Launch Venice Edition →</a>
+    </div>
+
+    <div class="card">
+      <div>
+        <span class="badge">Dedicated Engine</span>
+        <h3>xAI Grok Edition</h3>
+        <p>Built for Grok 3 & Grok 3 Mini with native Live Search toggle and isolated storage.</p>
+      </div>
+      <a href="openclaudia-grok.html">Launch Grok Edition →</a>
+    </div>
+
+    <div class="card">
+      <div>
+        <span class="badge">100% Local & Free</span>
+        <h3>Ollama Edition</h3>
+        <p>Connects to local Ollama models on localhost:11434 with zero API keys or internet required.</p>
+      </div>
+      <a href="openclaudia-ollama.html">Launch Ollama Edition →</a>
+    </div>
+
+    <div class="card">
+      <div>
+        <span class="badge">Classic</span>
+        <h3>Studio & Lite</h3>
+        <p>Original lightweight single-file interfaces for rapid testing and minimal setups.</p>
+      </div>
+      <a href="openclaudia-studio.html">Launch Studio →</a>
+    </div>
+  </section>
+
+  <footer>
+    Repository: <a href="https://github.com/zettabyte8/Cool-power-core-Claudia-web-interface-" target="_blank">zettabyte8/Cool-power-core-Claudia-web-interface-</a>
+  </footer>
+</div>
+
+<script>
+async function verifyKey() {
+  const provider = document.getElementById("testProvider").value;
+  const key = document.getElementById("testKey").value.trim();
+  const status = document.getElementById("testStatus");
+
+  if (!key && provider !== "ollama") {
+    status.style.color = "#ef4444";
+    status.textContent = "⚠️ Enter an API key first.";
+    return;
+  }
+
+  status.style.color = "#94a3b8";
+  status.textContent = "⏳ Testing connection...";
+
+  try {
+    let ok = false;
+    let detail = "";
+
+    if (provider === "gemini") {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error?.message || "Invalid Gemini key");
+      ok = true; detail = `Connected (${d.models?.length || 0} models available)`;
+    } else if (provider === "openrouter") {
+      const r = await fetch("https://openrouter.ai/api/v1/auth/key", { headers: { Authorization: `Bearer ${key}` } });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error?.message || "Invalid OpenRouter key");
+      ok = true; detail = "Connected to OpenRouter";
+    } else if (provider === "claude") {
+      const r = await fetch("https://api.anthropic.com/v1/models", {
+        headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error?.message || "Invalid Anthropic key");
+      ok = true; detail = "Connected to Anthropic Claude";
+    } else if (provider === "venice") {
+      const r = await fetch("https://api.venice.ai/api/v1/models", { headers: { Authorization: `Bearer ${key}` } });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error?.message || "Invalid Venice key");
+      ok = true; detail = `Connected (${d.data?.length || 0} Venice models)`;
+    } else if (provider === "grok") {
+      const r = await fetch("https://api.x.ai/v1/models", { headers: { Authorization: `Bearer ${key}` } });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error?.message || "Invalid xAI Grok key");
+      ok = true; detail = "Connected to xAI Grok";
+    } else if (provider === "ollama") {
+      const r = await fetch("http://localhost:11434/api/tags");
+      const d = await r.json();
+      if (!r.ok) throw new Error("Ollama unreachable");
+      ok = true; detail = `Connected (${d.models?.length || 0} local models found)`;
+    }
+
+    if (ok) {
+      status.style.color = "#10b981";
+      status.textContent = "✅ " + detail;
+    }
+  } catch (err) {
+    status.style.color = "#ef4444";
+    status.textContent = "❌ " + err.message;
+  }
+}
+</script>
+</body>
+</html>

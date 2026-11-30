@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenClaudia Power Core — Web Interface Portal</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --surface: #141821;
+    --border: #252b3b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #f97316;
+    --accent-hover: #ea580c;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.6; padding: 40px 20px; }
+  .container { max-width: 1000px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 48px; }
+  .badge { display: inline-block; background: rgba(249,115,22,0.15); color: var(--accent); border: 1px solid var(--accent); padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; margin-bottom: 12px; }
+  h1 { font-size: 2.4rem; margin: 0 0 12px 0; }
+  h1 span { color: var(--accent); }
+  p.subtitle { color: var(--muted); max-width: 650px; margin: 0 auto; font-size: 1.05rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 48px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; transition: 0.2s; }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .card h2 { margin: 0 0 8px 0; font-size: 1.25rem; display: flex; align-items: center; gap: 8px; }
+  .card p { color: var(--muted); font-size: 0.92rem; margin: 0 0 20px 0; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+  .tag { background: #1e2433; color: #cbd5e1; font-size: 0.75rem; padding: 3px 8px; border-radius: 4px; }
+  .btn { display: block; text-align: center; background: var(--accent); color: #fff; text-decoration: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 0.92rem; transition: 0.15s; }
+  .btn:hover { background: var(--accent-hover); }
+  .btn.secondary { background: #1e2433; color: var(--text); border: 1px solid var(--border); }
+  .btn.secondary:hover { border-color: var(--accent); }
+  footer { text-align: center; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); padding-top: 24px; }
+  footer a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="badge">Zero-Install Browser AI Suite</div>
+    <h1>⚡ <span>OpenClaudia</span> Power Core</h1>
+    <p class="subtitle">Select an all-in-one multi-provider workspace or launch a dedicated single-provider edition. Every app runs 100% locally in your browser with zero dependencies.</p>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <div>
+        <h2>🚀 Power Core v3 (All-in-One)</h2>
+        <p>The flagship multi-provider studio supporting Gemini, OpenRouter, Venice, Claude, Grok, OpenAI, and local Ollama in one interface.</p>
+        <div class="tag-row">
+          <span class="tag">18 Marketing Skills</span>
+          <span class="tag">Output Chaining</span>
+          <span class="tag">JSON Backup</span>
+        </div>
+      </div>
+      <a href="openclaudia-power-core-v3.html" class="btn">Launch Power Core v3</a>
+    </div>
+
+    <div class="card">
+      <div>
+        <h2>✨ Google Gemini Edition</h2>
+        <p>Dedicated workspace for Gemini 2.5 Flash &amp; Pro with native Google Search Grounding and free Google AI Studio key support.</p>
+        <div class="tag-row">
+          <span class="tag">Free Tier Ready</span>
+          <span class="tag">Search Grounding</span>
+          <span class="tag">Isolated Storage</span>
+        </div>
+      </div>
+      <a href="openclaudia-gemini-v2.html" class="btn secondary">Launch Gemini Edition</a>
+    </div>
+
+    <div class="card">
+      <div>
+        <h2>🔒 Venice.ai Edition</h2>
+        <p>Privacy-first workspace for Llama 3.3 70B &amp; DeepSeek R1 with zero data retention, Web Search, and Raw System Prompt toggles.</p>
+        <div class="tag-row">
+          <span class="tag">Zero Retention</span>
+          <span class="tag">Web Search</span>
+          <span class="tag">Uncensored Models</span>
+        </div>
+      </div>
+      <a href="openclaudia-venice-v2.html" class="btn secondary">Launch Venice Edition</a>
+    </div>
+
+    <div class="card">
+      <div>
+        <h2>🧠 Anthropic Claude Edition</h2>
+        <p>Direct browser-to-Anthropic workspace for Claude Sonnet 4 &amp; Haiku with native Extended Thinking budget controls.</p>
+        <div class="tag-row">
+          <span class="tag">Claude Sonnet 4</span>
+          <span class="tag">Extended Thinking</span>
+          <span class="tag">Direct CORS</span>
+        </div>
+      </div>
+      <a href="openclaudia-claude-v2.html" class="btn secondary">Launch Claude Edition</a>
+    </div>
+
+    <div class="card">
+      <div>
+        <h2>⚡ xAI Grok Edition</h2>
+        <p>High-speed workspace for Grok 3 &amp; Grok 3 Mini featuring real-time Live Search integration and multi-step skill chaining.</p>
+        <div class="tag-row">
+          <span class="tag">Grok 3</span>
+          <span class="tag">Live Search</span>
+          <span class="tag">Markdown Export</span>
+        </div>
+      </div>
+      <a href="openclaudia-grok-v2.html" class="btn secondary">Launch Grok Edition</a>
+    </div>
+  </div>
+
+  <footer>
+    Open-source project by <a href="https://github.com/zettabyte8/Cool-power-core-Claudia-web-interface-" target="_blank">zettabyte8</a> · MIT License · API keys stay exclusively in your browser's localStorage.
+  </footer>
+</div>
+</body>
+</html>

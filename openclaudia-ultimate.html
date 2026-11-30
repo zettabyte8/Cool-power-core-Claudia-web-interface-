@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenClaudia Ultimate — Unified Multi-Provider AI Studio</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --surface: #131722;
+    --surface-2: #1b202e;
+    --border: #2a3142;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #f97316;
+    --accent-hover: #ea580c;
+    --accent-soft: rgba(249, 115, 22, 0.14);
+    --green: #10b981;
+    --blue: #3b82f6;
+  }
+  body.light {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent-soft: rgba(249, 115, 22, 0.1);
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+  /* Top Bar */
+  header {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+  }
+  .brand { font-weight: 800; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; letter-spacing: -0.01em; }
+  .brand .badge { background: var(--accent); color: #fff; font-size: 0.7rem; padding: 2px 7px; border-radius: 999px; font-weight: 700; text-transform: uppercase; }
+  .provider-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  select, input[type="password"], input[type="text"], textarea {
+    background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    padding: 7px 10px; border-radius: 6px; font-size: 0.85rem; outline: none; transition: 0.15s;
+  }
+  select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+
+  .toggle-pill {
+    display: inline-flex; align-items: center; gap: 5px; background: var(--surface-2);
+    border: 1px solid var(--border); padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; user-select: none;
+  }
+  .toggle-pill input { accent-color: var(--accent); margin: 0; }
+
+  .btn {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    padding: 7px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); color: #fff; }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-green { background: rgba(16, 185, 129, 0.15); border-color: var(--green); color: var(--green); }
+  .btn-green:hover { background: var(--green); color: #fff; }
+
+  /* Layout */
+  .app-body { display: flex; flex: 1; overflow: hidden; }
+
+  /* Left Sidebar */
+  aside.sidebar {
+    width: 290px; background: var(--surface); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .sidebar-top { padding: 12px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+  .cat-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+  .cat-tab {
+    background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+    padding: 3px 8px; border-radius: 5px; font-size: 0.74rem; cursor: pointer; font-weight: 600;
+  }
+  .cat-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .skill-list { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .skill-card {
+    background: transparent; border: 1px solid transparent; color: var(--text); text-align: left;
+    padding: 9px 11px; border-radius: 8px; cursor: pointer; transition: 0.15s;
+  }
+  .skill-card:hover { background: var(--surface-2); border-color: var(--border); }
+  .skill-card.active { background: var(--accent-soft); border-color: var(--accent); }
+  .skill-card .s-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 0.88rem; }
+  .skill-card .s-cat { font-size: 0.68rem; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+  .skill-card .s-desc { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+  .sidebar-foot { padding: 10px 12px; border-top: 1px solid var(--border); display: flex; gap: 6px; }
+
+  /* Main Workspace */
+  .workspace { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .sub-toolbar {
+    background: var(--surface-2); border-bottom: 1px solid var(--border);
+    padding: 8px 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+  }
+  .toolbar-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  /* Collapsible Drawers */
+  .drawer {
+    background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 16px; display: none;
+  }
+  .drawer.open { display: block; }
+  .brand-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .field-label { font-size: 0.74rem; color: var(--muted); font-weight: 600; margin-bottom: 4px; display: block; }
+
+  /* Output Area */
+  .output-wrap { flex: 1; overflow-y: auto; padding: 20px; position: relative; }
+  .output-rendered {
+    max-width: 900px; margin: 0 auto; line-height: 1.65; font-size: 0.95rem;
+  }
+  .output-rendered h1, .output-rendered h2, .output-rendered h3 { color: var(--accent); margin-top: 1.3em; margin-bottom: 0.5em; }
+  .output-rendered table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.88rem; }
+  .output-rendered th, .output-rendered td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+  .output-rendered th { background: var(--surface-2); }
+  .output-rendered code { background: var(--surface-2); padding: 2px 5px; border-radius: 4px; font-family: monospace; font-size: 0.88em; }
+  .output-rendered pre { background: var(--surface-2); border: 1px solid var(--border); padding: 12px; border-radius: 8px; overflow-x: auto; }
+  .output-rendered blockquote { border-left: 3px solid var(--accent); margin: 10px 0; padding-left: 12px; color: var(--muted); }
+  .output-raw {
+    display: none; width: 100%; height: 100%; max-width: 900px; margin: 0 auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem; line-height: 1.5;
+  }
+
+  /* Prompt Input Bar */
+  .composer {
+    background: var(--surface); border-top: 1px solid var(--border); padding: 12px 16px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .composer-row { display: flex; gap: 10px; align-items: stretch; }
+  .composer textarea { flex: 1; height: 68px; resize: vertical; font-size: 0.92rem; }
+  .composer-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: var(--muted); flex-wrap: wrap; gap: 8px; }
+
+  /* Right History Panel */
+  aside.history-panel {
+    width: 270px; background: var(--surface); border-left: 1px solid var(--border);
+    display: none; flex-direction: column;
+  }
+  aside.history-panel.open { display: flex; }
+  .history-head { padding: 12px; border-bottom: 1px solid var(--border); font-weight: 700; font-size: 0.88rem; display: flex; justify-content: space-between; align-items: center; }
+  .history-list { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .hist-item {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 7px; padding: 9px; cursor: pointer; font-size: 0.8rem;
+  }
+  .hist-item:hover { border-color: var(--accent); }
+  .hist-item .h-title { font-weight: 700; color: var(--accent); margin-bottom: 3px; }
+  .hist-item .h-meta { font-size: 0.7rem; color: var(--muted); }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    width: 100%; max-width: 620px; padding: 20px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .modal h3 { margin: 0; }
+  .modal textarea { height: 180px; font-family: monospace; }
+
+  @media (max-width: 900px) {
+    .app-body { flex-direction: column; }
+    aside.sidebar { width: 100%; height: 210px; border-right: none; border-bottom: 1px solid var(--border); }
+    aside.history-panel { width: 100%; height: 200px; border-left: none; border-top: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span>⚡ OpenClaudia</span>
+    <span class="badge" id="providerBadge">All-in-One Ultimate</span>
+  </div>
+
+  <div class="provider-bar">
+    <select id="providerSelect" title="Select AI Provider" onchange="onProviderChange()">
+      <option value="gemini">Google Gemini (Free Tier)</option>
+      <option value="venice">Venice.ai (Private / Uncensored)</option>
+      <option value="claude">Anthropic Claude</option>
+      <option value="grok">xAI Grok</option>
+      <option value="openrouter">OpenRouter (Free Models)</option>
+      <option value="openai">OpenAI</option>
+      <option value="ollama">Local Ollama (No Key)</option>
+    </select>
+
+    <select id="modelSelect" title="Select Model" onchange="onModelSelectChange()"></select>
+    <input type="text" id="customModelInput" placeholder="Custom model ID..." style="width:165px; display:none;" />
+
+    <input type="password" id="apiKeyInput" placeholder="Paste API Key..." style="width:185px;" />
+
+    <label class="toggle-pill" title="Enable live web search / grounding (Gemini, Venice, Grok)">
+      <input type="checkbox" id="webSearchToggle" /> Web Search
+    </label>
+
+    <label class="toggle-pill" id="veniceSysWrap" style="display:none;" title="Disable Venice default system prompt">
+      <input type="checkbox" id="veniceNoSysToggle" checked /> Raw Prompt
+    </label>
+
+    <label class="toggle-pill" title="Stream tokens live as they generate">
+      <input type="checkbox" id="streamToggle" checked /> Stream
+    </label>
+
+    <button class="btn" onclick="toggleTheme()" title="Toggle Dark/Light Theme">🌓 Theme</button>
+  </div>
+</header>
+
+<div class="app-body">
+  <!-- Left Skill Library -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <input type="text" id="skillSearch" placeholder="Search 16+ skills..." oninput="renderSkills()" />
+      <div class="cat-tabs" id="catTabs"></div>
+    </div>
+    <div class="skill-list" id="skillList"></div>
+    <div class="sidebar-foot">
+      <button class="btn" style="flex:1;" onclick="openSkillModal(true)">+ New Skill</button>
+      <button class="btn" style="flex:1;" onclick="openSkillModal(false)">✏️ Edit Prompt</button>
+    </div>
+  </aside>
+
+  <!-- Center Workspace -->
+  <main class="workspace">
+    <div class="sub-toolbar">
+      <div class="toolbar-group">
+        <button class="btn" onclick="toggleDrawer('brandDrawer')">🏢 Brand Profile</button>
+        <button class="btn" onclick="toggleDrawer('pipelineDrawer')">⛓️ Auto-Pipeline</button>
+        <button class="btn btn-green" onclick="chainOutputToInput()" title="Feed current output into the next skill">↪️ Chain Output</button>
+      </div>
+      <div class="toolbar-group">
+        <button class="btn" onclick="toggleRawView()" id="rawToggleBtn">📝 Raw MD</button>
+        <button class="btn" onclick="copyOutput()">📋 Copy</button>
+        <button class="btn" onclick="downloadMarkdown()">⬇️ .MD</button>
+        <button class="btn" onclick="exportWorkspaceJSON()">💾 Backup</button>
+        <button class="btn" onclick="document.getElementById('importFile').click()">📂 Restore</button>
+        <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importWorkspaceJSON(event)" />
+        <button class="btn" onclick="toggleHistory()">🕒 History</button>
+      </div>
+    </div>
+
+    <!-- Brand Profile Drawer -->
+    <div class="drawer" id="brandDrawer">
+      <div class="brand-grid">
+        <div>
+          <label class="field-label">Brand / Product Name</label>
+          <input type="text" id="brandName" placeholder="e.g., Acme Cloud" style="width:100%;" onchange="saveBrand()" />
+        </div>
+        <div>
+          <label class="field-label">Target Audience / ICP</label>
+          <input type="text" id="brandAudience" placeholder="e.g., B2B SaaS founders" style="width:100%;" onchange="saveBrand()" />
+        </div>
+        <div>
+          <label class="field-label">Brand Voice & Tone</label>
+          <input type="text" id="brandTone" placeholder="e.g., Bold, concise, data-driven" style="width:100%;" onchange="saveBrand()" />
+        </div>
+        <div>
+          <label class="field-label">Core Value Proposition / URL</label>
+          <input type="text" id="brandUrl" placeholder="e.g., Cuts AWS bills by 40%" style="width:100%;" onchange="saveBrand()" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Automated Multi-Skill Pipeline Drawer -->
+    <div class="drawer" id="pipelineDrawer">
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+        <span style="font-size:0.85rem; font-weight:700;">Automated Multi-Step Pipeline:</span>
+        <select id="pipelineSelect"></select>
+        <button class="btn btn-primary" id="runPipelineBtn" onclick="runPipeline()">▶️ Run Full Sequence</button>
+        <span style="font-size:0.78rem; color:var(--muted);">Automatically chains each step's output into the next skill.</span>
+      </div>
+    </div>
+
+    <!-- Output Display -->
+    <div class="output-wrap" id="outputWrap">
+      <div class="output-rendered" id="outputRendered"></div>
+      <textarea class="output-raw" id="outputRaw" readonly></textarea>
+    </div>
+
+    <!-- Prompt Composer -->
+    <div class="composer">
+      <div class="composer-row">
+        <textarea id="userPrompt" placeholder="Describe your product, paste a draft, or enter a topic for the active OpenClaudia skill... (Ctrl+Enter to run)"></textarea>
+        <button class="btn btn-primary" id="runBtn" style="padding:0 22px; font-size:0.95rem;" onclick="runActiveSkill()">⚡ Run Skill</button>
+      </div>
+      <div class="composer-meta">
+        <div>Active Skill: <strong id="activeSkillLabel" style="color:var(--accent);">SEO Content Audit</strong></div>
+        <div id="statsLabel">0 words · 0 chars</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Right Run History Sidebar -->
+  <aside class="history-panel" id="historyPanel">
+    <div class="history-head">
+      <span>🕒 Run History</span>
+      <button class="btn" style="padding:3px 8px; font-size:0.75rem;" onclick="clearHistory()">Clear</button>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </aside>
+</div>
+
+<!-- Skill Editor / Creator Modal -->
+<div class="modal-backdrop" id="skillModal">
+  <div class="modal">
+    <h3 id="modalTitle">Edit Skill Prompt</h3>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <div>
+        <label class="field-label">Skill Name</label>
+        <input type="text" id="editSkillName" style="width:100%;" />
+      </div>
+      <div>
+        <label class="field-label">Category</label>
+        <input type="text" id="editSkillCat" placeholder="SEO, Content, Social, Ads..." style="width:100%;" />
+      </div>
+    </div>
+    <div>
+      <label class="field-label">Short Description</label>
+      <input type="text" id="editSkillDesc" style="width:100%;" />
+    </div>
+    <div>
+      <label class="field-label">System Instruction (SKILL.md)</label>
+      <textarea id="editSkillPrompt" style="width:100%;"></textarea>
+    </div>
+    <div style="display:flex; justify-content:space-between; gap:8px;">
+      <button class="btn" id="deleteSkillBtn" style="color:#ef4444; border-color:#ef4444;" onclick="deleteCustomSkill()">🗑️ Delete</button>
+      <div style="display:flex; gap:8px; margin-left:auto;">
+        <button class="btn" onclick="closeSkillModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveSkillModal()">Save Skill</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_SKILLS = [{"id": "seo-audit", "cat": "SEO", "name": "SEO Content Audit", "desc": "Keyword gaps, title/meta & H1-H3 structure", "prompt": "You are an expert SEO strategist running the OpenClaudia SEO Audit skill. Analyze the input and provide: 1) Primary & secondary target keywords with search intent, 2) Optimized Title Tag (<60 chars) & Meta Description (<155 chars), 3) Recommended H1-H3 outline, and 4) Actionable on-page & internal linking improvements."}, {"id": "keyword-cluster", "cat": "SEO", "name": "Topic & Keyword Cluster", "desc": "Pillar page + supporting cluster articles", "prompt": "You are an SEO architect running the OpenClaudia Keyword Cluster skill. Build a topical authority map with 1 Core Pillar Page and 8 Supporting Cluster Articles. Format as a Markdown table with: Article Title, Target Keyword, Search Intent, and Internal Link Anchor."}, {"id": "local-seo", "cat": "SEO", "name": "Local SEO & GBP Pack", "desc": "Google Business Profile, citations & local pages", "prompt": "You are a Local SEO specialist running the OpenClaudia Local SEO skill. Generate: 1) Optimized Google Business Profile description, 2) 5 local Q&As, 3) Local service-area landing page structure, and 4) Review generation SMS/email templates."}, {"id": "blog-writer", "cat": "Content", "name": "Viral Long-Form Blog", "desc": "High-retention structured article with hooks", "prompt": "You are a senior content marketer running the OpenClaudia Blog Writer skill. Write a comprehensive, engaging, skimmable blog post with a pattern-interrupt hook, clear H2/H3 subheadings, bulleted takeaways, concrete examples, and a persuasive call-to-action."}, {"id": "video-script", "cat": "Content", "name": "Short-Form Video Script", "desc": "TikTok, Reels & YouTube Shorts hook-to-CTA", "prompt": "You are a viral short-form video producer running the OpenClaudia Video Script skill. Write 3 complete 45-60 second scripts (Hook 0-3s, Retention Loop, Core Value, Visual B-Roll cues, and Spoken CTA)."}, {"id": "case-study", "cat": "Content", "name": "Customer Case Study", "desc": "Challenge -> Solution -> Quantified ROI", "prompt": "You are a B2B content strategist running the OpenClaudia Case Study skill. Structure a high-converting customer success story into: Executive Summary, The Challenge, Why They Chose Us, Implementation, Quantified Results, and Pull-Quotes."}, {"id": "social-calendar", "cat": "Social", "name": "7-Day Social Calendar", "desc": "Multi-platform posts for LinkedIn, X & IG", "prompt": "You are a social media growth lead running the OpenClaudia Social Calendar skill. Create a 7-day multi-platform content plan with ready-to-publish copy, visual/carousel directions, and hashtags tailored for LinkedIn, X (Twitter), and Instagram."}, {"id": "linkedin-authority", "cat": "Social", "name": "LinkedIn Thought Leader", "desc": "3 high-engagement posts + carousel outline", "prompt": "You are a B2B LinkedIn ghostwriter running the OpenClaudia LinkedIn Authority skill. Write 3 distinct LinkedIn posts (Contrarian Take, Step-by-Step Framework, Founder Story) plus a 7-slide LinkedIn PDF carousel outline."}, {"id": "x-thread", "cat": "Social", "name": "Viral X / Twitter Thread", "desc": "8-tweet educational breakdown with hook", "prompt": "You are an X growth strategist running the OpenClaudia X Thread skill. Write an 8-tweet thread with a high-curiosity opener, 1 actionable insight per tweet, clean formatting, and a summary/CTA closer."}, {"id": "ad-copy", "cat": "Ads", "name": "Meta & Google Ad Pack", "desc": "PAS, Benefit & Social Proof A/B variations", "prompt": "You are a direct-response performance marketer running the OpenClaudia Ad Copy skill. Generate 3 Meta/LinkedIn ad variations (Pain-Agitate-Solve, Outcome-Driven, Social Proof) and 5 Google Responsive Search Ad headlines + descriptions."}, {"id": "landing-page", "cat": "Ads", "name": "High-Converting Landing Page", "desc": "Hero, value props, proof, FAQ & CTA", "prompt": "You are a Conversion Rate Optimization (CRO) specialist running the OpenClaudia Landing Page skill. Write full wireframe copy: Above-the-fold Hero (Headline, Subhead, CTA), Problem/Solution bridge, 3 Feature-to-Benefit blocks, Social Proof section, Objection-Handling FAQ, and Final CTA."}, {"id": "welcome-sequence", "cat": "Email", "name": "5-Part Welcome Sequence", "desc": "Nurture new subscribers into buyers", "prompt": "You are a lifecycle email strategist running the OpenClaudia Welcome Sequence skill. Write a 5-email automated onboarding flow (1: Value Delivery, 2: Origin & Mission, 3: Quick Win Tutorial, 4: Case Study Proof, 5: Direct Offer + Urgency) with 2 subject line A/B options per email."}, {"id": "cold-outreach", "cat": "Email", "name": "B2B Cold Email Sequence", "desc": "Personalized 3-touch outbound cadence", "prompt": "You are an outbound sales copywriter running the OpenClaudia Cold Outreach skill. Write a concise, low-friction 3-email B2B sequence (Initial Pattern-Interrupt, Value Bump, Breakup Email) under 100 words each with personalization placeholders."}, {"id": "competitor-matrix", "cat": "Strategy", "name": "Competitor Battlecard", "desc": "Positioning gaps, SWOT & objection handling", "prompt": "You are a product marketing manager running the OpenClaudia Competitor Battlecard skill. Build a competitive positioning analysis including: Differentiation Matrix table, Key Wedge Messages, Landmine Questions to ask prospects, and Objection-Handling responses."}, {"id": "gtm-launch", "cat": "Strategy", "name": "Go-To-Market Launch Plan", "desc": "Pre-launch, launch week & post-launch playbook", "prompt": "You are a VP of Marketing running the OpenClaudia GTM Launch skill. Build a phased 30-day Go-To-Market plan covering ICP definition, core messaging pillars, channel mix, launch-day checklist, and KPIs."}, {"id": "ecom-product", "cat": "E-Commerce", "name": "E-Commerce Product Page", "desc": "Shopify/Amazon bullets, story & SEO copy", "prompt": "You are an e-commerce conversion copywriter running the OpenClaudia E-Commerce Product skill. Write: High-converting Product Title, 5 benefit-led bullet points, sensory storytelling description, sizing/care FAQ, and Amazon/Shopify backend search terms."}];
+const PIPELINES = [{"id": "full-funnel", "name": "Full Content Funnel (SEO -> Blog -> Social -> Email)", "steps": ["seo-audit", "blog-writer", "social-calendar", "welcome-sequence"]}, {"id": "paid-launch", "name": "Paid Acquisition Launch (Landing Page -> Ads -> Cold Outreach)", "steps": ["landing-page", "ad-copy", "cold-outreach"]}, {"id": "gtm-blitz", "name": "Product Launch Blitz (GTM Plan -> Battlecard -> LinkedIn)", "steps": ["gtm-launch", "competitor-matrix", "linkedin-authority"]}];
+
+const PROVIDER_CONFIG = {
+  gemini: {
+    name: "Google Gemini",
+    color: "#3b82f6",
+    keyPlaceholder: "Paste Google AI Studio Key...",
+    models: ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash", "custom"]
+  },
+  venice: {
+    name: "Venice.ai",
+    color: "#8b5cf6",
+    keyPlaceholder: "Paste Venice.ai API Key...",
+    models: ["llama-3.3-70b", "deepseek-r1-671b", "qwen-2.5-vl", "mistral-31-24b", "custom"]
+  },
+  claude: {
+    name: "Anthropic Claude",
+    color: "#d97706",
+    keyPlaceholder: "Paste Anthropic sk-ant-... Key",
+    models: ["claude-sonnet-4-20250514", "claude-3-7-sonnet-20250219", "claude-3-5-haiku-20241022", "custom"]
+  },
+  grok: {
+    name: "xAI Grok",
+    color: "#10b981",
+    keyPlaceholder: "Paste xAI xai-... Key",
+    models: ["grok-3-latest", "grok-3-mini-latest", "grok-2-latest", "custom"]
+  },
+  openrouter: {
+    name: "OpenRouter",
+    color: "#ec4899",
+    keyPlaceholder: "Paste OpenRouter sk-or-... Key",
+    models: ["openrouter/free", "google/gemini-2.5-flash", "anthropic/claude-sonnet-4", "deepseek/deepseek-r1", "custom"]
+  },
+  openai: {
+    name: "OpenAI",
+    color: "#14b8a6",
+    keyPlaceholder: "Paste OpenAI sk-... Key",
+    models: ["gpt-4o-mini", "gpt-4o", "o3-mini", "custom"]
+  },
+  ollama: {
+    name: "Local Ollama",
+    color: "#f97316",
+    keyPlaceholder: "No API key needed (localhost:11434)",
+    models: ["llama3.2", "mistral", "qwen2.5", "deepseek-r1", "custom"]
+  }
+};
+
+let skills = JSON.parse(localStorage.getItem("oc_ult_skills") || "null") || DEFAULT_SKILLS;
+let activeSkillId = skills[0].id;
+let activeCat = "All";
+let rawMode = false;
+let currentMarkdown = "";
+let isCreatingSkill = false;
+let historyItems = JSON.parse(localStorage.getItem("oc_ult_history") || "[]");
+
+// Initialize UI
+function init() {
+  if (localStorage.getItem("oc_ult_theme") === "light") document.body.classList.add("light");
+
+  const savedProvider = localStorage.getItem("oc_ult_provider") || "gemini";
+  document.getElementById("providerSelect").value = savedProvider;
+  onProviderChange(true);
+
+  const brand = JSON.parse(localStorage.getItem("oc_ult_brand") || "{}");
+  document.getElementById("brandName").value = brand.name || "";
+  document.getElementById("brandAudience").value = brand.audience || "";
+  document.getElementById("brandTone").value = brand.tone || "";
+  document.getElementById("brandUrl").value = brand.url || "";
+
+  const pipeSel = document.getElementById("pipelineSelect");
+  PIPELINES.forEach(p => {
+    const opt = document.createElement("option");
+    opt.value = p.id;
+    opt.textContent = p.name;
+    pipeSel.appendChild(opt);
+  });
+
+  renderCategories();
+  renderSkills();
+  renderHistory();
+
+  setOutput(`# ⚡ Welcome to OpenClaudia Ultimate
+
+Your unified, zero-install marketing command center supporting **Google Gemini**, **Venice.ai**, **Anthropic Claude**, **xAI Grok**, **OpenRouter**, **OpenAI**, and **Local Ollama**.
+
+### Quick Start
+1. **Select your AI Provider & Model** in the top bar and paste your API key (saved locally in your browser only—never sent anywhere except your chosen AI provider).
+2. *(Optional)* Click **🏢 Brand Profile** to set your brand name, target audience, and voice once for every skill.
+3. Choose any of the **16+ Marketing Skills** on the left (or run an **⛓️ Auto-Pipeline**), enter your topic below, and click **⚡ Run Skill**.`);
+
+  document.getElementById("userPrompt").addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") runActiveSkill();
+  });
+}
+
+function onProviderChange(skipSave = false) {
+  const prov = document.getElementById("providerSelect").value;
+  if (!skipSave) localStorage.setItem("oc_ult_provider", prov);
+
+  const cfg = PROVIDER_CONFIG[prov];
+  document.documentElement.style.setProperty("--accent", cfg.color);
+  document.getElementById("providerBadge").textContent = cfg.name;
+
+  const keyInput = document.getElementById("apiKeyInput");
+  keyInput.placeholder = cfg.keyPlaceholder;
+  keyInput.value = localStorage.getItem("oc_ult_key_" + prov) || "";
+  keyInput.disabled = (prov === "ollama");
+
+  document.getElementById("veniceSysWrap").style.display = (prov === "venice") ? "inline-flex" : "none";
+
+  const modelSel = document.getElementById("modelSelect");
+  modelSel.innerHTML = "";
+  cfg.models.forEach(m => {
+    const opt = document.createElement("option");
+    opt.value = m;
+    opt.textContent = m === "custom" ? "Custom Model ID..." : m;
+    modelSel.appendChild(opt);
+  });
+  const savedModel = localStorage.getItem("oc_ult_model_" + prov);
+  if (savedModel && cfg.models.includes(savedModel)) modelSel.value = savedModel;
+  onModelSelectChange();
+}
+
+document.getElementById("apiKeyInput").addEventListener("input", () => {
+  const prov = document.getElementById("providerSelect").value;
+  localStorage.setItem("oc_ult_key_" + prov, document.getElementById("apiKeyInput").value.trim());
+});
+
+function onModelSelectChange() {
+  const prov = document.getElementById("providerSelect").value;
+  const val = document.getElementById("modelSelect").value;
+  localStorage.setItem("oc_ult_model_" + prov, val);
+  document.getElementById("customModelInput").style.display = (val === "custom") ? "inline-block" : "none";
+}
+
+function getActiveModel() {
+  const val = document.getElementById("modelSelect").value;
+  return val === "custom" ? document.getElementById("customModelInput").value.trim() : val;
+}
+
+function toggleTheme() {
+  document.body.classList.toggle("light");
+  localStorage.setItem("oc_ult_theme", document.body.classList.contains("light") ? "light" : "dark");
+}
+
+function toggleDrawer(id) {
+  const el = document.getElementById(id);
+  const wasOpen = el.classList.contains("open");
+  document.querySelectorAll(".drawer").forEach(d => d.classList.remove("open"));
+  if (!wasOpen) el.classList.add("open");
+}
+
+function saveBrand() {
+  const brand = {
+    name: document.getElementById("brandName").value.trim(),
+    audience: document.getElementById("brandAudience").value.trim(),
+    tone: document.getElementById("brandTone").value.trim(),
+    url: document.getElementById("brandUrl").value.trim()
+  };
+  localStorage.setItem("oc_ult_brand", JSON.stringify(brand));
+}
+
+function buildSystemPrompt(skill) {
+  const b = JSON.parse(localStorage.getItem("oc_ult_brand") || "{}");
+  let brandCtx = "";
+  if (b.name || b.audience || b.tone || b.url) {
+    brandCtx = `\n\n[PERSISTENT BRAND CONTEXT]\n` +
+      (b.name ? `- Brand/Product: ${b.name}\n` : "") +
+      (b.audience ? `- Target Audience: ${b.audience}\n` : "") +
+      (b.tone ? `- Voice & Tone: ${b.tone}\n` : "") +
+      (b.url ? `- Core Value Prop / URL: ${b.url}\n` : "") +
+      `Tailor all output specifically to this brand profile.`;
+  }
+  return skill.prompt + brandCtx;
+}
+
+// Sidebar Categories & Skills
+function renderCategories() {
+  const cats = ["All", ...new Set(skills.map(s => s.cat))];
+  const wrap = document.getElementById("catTabs");
+  wrap.innerHTML = "";
+  cats.forEach(c => {
+    const btn = document.createElement("button");
+    btn.className = "cat-tab" + (c === activeCat ? " active" : "");
+    btn.textContent = c;
+    btn.onclick = () => { activeCat = c; renderCategories(); renderSkills(); };
+    wrap.appendChild(btn);
+  });
+}
+
+function renderSkills() {
+  const q = document.getElementById("skillSearch").value.toLowerCase();
+  const list = document.getElementById("skillList");
+  list.innerHTML = "";
+
+  skills.filter(s => {
+    const matchCat = activeCat === "All" || s.cat === activeCat;
+    const matchQ = !q || s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q) || s.cat.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  }).forEach(s => {
+    const card = document.createElement("button");
+    card.className = "skill-card" + (s.id === activeSkillId ? " active" : "");
+    card.innerHTML = `
+      <div class="s-head"><span>${s.name}</span><span class="s-cat">${s.cat}</span></div>
+      <div class="s-desc">${s.desc}</div>
+    `;
+    card.onclick = () => {
+      activeSkillId = s.id;
+      document.getElementById("activeSkillLabel").textContent = s.name;
+      renderSkills();
+    };
+    list.appendChild(card);
+  });
+}
+
+// Lightweight Markdown Renderer
+function renderMarkdown(md) {
+  let html = md
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/```([\s\S]*?)```/g, "<pre><code>$1</code></pre>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/^### (.*$)/gim, "<h3>$1</h3>")
+    .replace(/^## (.*$)/gim, "<h2>$1</h2>")
+    .replace(/^# (.*$)/gim, "<h1>$1</h1>")
+    .replace(/^> (.*$)/gim, "<blockquote>$1</blockquote>")
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*(.*?)\*/g, "<em>$1</em>");
+
+  // Basic Markdown Tables
+  html = html.replace(/((?:\|.+\|\r?\n)+)/g, block => {
+    const rows = block.trim().split(/\r?\n/).filter(r => !/^\|[\s\-:|]+\|$/.test(r));
+    if (rows.length < 2) return block;
+    let t = "<table>";
+    rows.forEach((r, i) => {
+      const cells = r.split("|").slice(1, -1).map(c => c.trim());
+      const tag = i === 0 ? "th" : "td";
+      t += "<tr>" + cells.map(c => `<${tag}>${c}</${tag}>`).join("") + "</tr>";
+    });
+    return t + "</table>";
+  });
+
+  html = html.replace(/^\s*[-*] (.*$)/gim, "<li>$1</li>");
+  html = html.replace(/(<li>.*<\/li>)/gs, "<ul>$1</ul>");
+  html = html.replace(/\n\n/g, "<br><br>").replace(/\n/g, "<br>");
+  return html;
+}
+
+function setOutput(md) {
+  currentMarkdown = md;
+  document.getElementById("outputRendered").innerHTML = renderMarkdown(md);
+  document.getElementById("outputRaw").value = md;
+  const words = md.trim() ? md.trim().split(/\s+/).length : 0;
+  document.getElementById("statsLabel").textContent = `${words} words · ${md.length} chars`;
+}
+
+function toggleRawView() {
+  rawMode = !rawMode;
+  document.getElementById("outputRendered").style.display = rawMode ? "none" : "block";
+  document.getElementById("outputRaw").style.display = rawMode ? "block" : "none";
+  document.getElementById("rawToggleBtn").textContent = rawMode ? "👁️ Rendered" : "📝 Raw MD";
+}
+
+// Unified Multi-Provider API Caller (with Streaming Support)
+async function callAI(systemPrompt, userPrompt, onChunk) {
+  const prov = document.getElementById("providerSelect").value;
+  const apiKey = document.getElementById("apiKeyInput").value.trim();
+  const model = getActiveModel();
+  const webSearch = document.getElementById("webSearchToggle").checked;
+  const stream = document.getElementById("streamToggle").checked;
+
+  if (prov !== "ollama" && !apiKey) {
+    throw new Error(`Please enter your ${PROVIDER_CONFIG[prov].name} API key in the top bar.`);
+  }
+  if (!model) throw new Error("Please select or enter a valid model ID.");
+
+  let fullText = "";
+
+  if (prov === "gemini") {
+    const endpoint = stream ? "streamGenerateContent?alt=sse&" : "generateContent?";
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:${endpoint}key=${apiKey}`;
+    const body = {
+      system_instruction: { parts: [{ text: systemPrompt }] },
+      contents: [{ parts: [{ text: userPrompt }] }]
+    };
+    if (webSearch) body.tools = [{ google_search: {} }];
+
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error?.message || `Gemini HTTP ${res.status}`);
+    }
+
+    if (!stream) {
+      const data = await res.json();
+      fullText = data.candidates?.[0]?.content?.parts?.map(p => p.text).join("") || "";
+      onChunk(fullText);
+      return fullText;
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = "";
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      const lines = buf.split("\n");
+      buf = lines.pop();
+      for (const line of lines) {
+        if (line.startsWith("data: ")) {
+          try {
+            const json = JSON.parse(line.slice(6));
+            const chunk = json.candidates?.[0]?.content?.parts?.[0]?.text || "";
+            fullText += chunk;
+            onChunk(fullText);
+          } catch {}
+        }
+      }
+    }
+    return fullText;
+  }
+
+  if (prov === "claude") {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: 4096,
+        stream,
+        system: systemPrompt,
+        messages: [{ role: "user", content: userPrompt }]
+      })
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error?.message || `Claude HTTP ${res.status}`);
+    }
+    if (!stream) {
+      const data = await res.json();
+      fullText = data.content?.map(c => c.text).join("") || "";
+      onChunk(fullText);
+      return fullText;
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = "";
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      const lines = buf.split("\n");
+      buf = lines.pop();
+      for (const line of lines) {
+        if (line.startsWith("data: ")) {
+          try {
+            const json = JSON.parse(line.slice(6));
+            if (json.type === "content_block_delta" && json.delta?.text) {
+              fullText += json.delta.text;
+              onChunk(fullText);
+            }
+          } catch {}
+        }
+      }
+    }
+    return fullText;
+  }
+
+  // OpenAI-Compatible Endpoints (Venice, Grok, OpenRouter, OpenAI, Ollama)
+  const urls = {
+    venice: "https://api.venice.ai/api/v1/chat/completions",
+    grok: "https://api.x.ai/v1/chat/completions",
+    openrouter: "https://openrouter.ai/api/v1/chat/completions",
+    openai: "https://api.openai.com/v1/chat/completions",
+    ollama: "http://localhost:11434/v1/chat/completions"
+  };
+
+  const headers = { "Content-Type": "application/json" };
+  if (prov !== "ollama") headers["Authorization"] = `Bearer ${apiKey}`;
+
+  const body = {
+    model,
+    stream,
+    messages: [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: userPrompt }
+    ]
+  };
+
+  if (prov === "venice") {
+    body.venice_parameters = {
+      include_venice_system_prompt: !document.getElementById("veniceNoSysToggle").checked,
+      enable_web_search: webSearch ? "on" : "off"
+    };
+  } else if (prov === "grok" && webSearch) {
+    body.search_parameters = { mode: "auto" };
+  }
+
+  const res = await fetch(urls[prov], {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body)
+  });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `${PROVIDER_CONFIG[prov].name} HTTP ${res.status}`);
+  }
+
+  if (!stream) {
+    const data = await res.json();
+    fullText = data.choices?.[0]?.message?.content || "";
+    onChunk(fullText);
+    return fullText;
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buf = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += decoder.decode(value, { stream: true });
+    const lines = buf.split("\n");
+    buf = lines.pop();
+    for (const line of lines) {
+      if (line.startsWith("data: ") && line !== "data: [DONE]") {
+        try {
+          const json = JSON.parse(line.slice(6));
+          const chunk = json.choices?.[0]?.delta?.content || "";
+          fullText += chunk;
+          onChunk(fullText);
+        } catch {}
+      }
+    }
+  }
+  return fullText;
+}
+
+async function runActiveSkill() {
+  const userText = document.getElementById("userPrompt").value.trim();
+  if (!userText) {
+    setOutput("⚠️ **Missing Input:** Enter a product, URL, draft, or topic in the prompt box below first.");
+    return;
+  }
+  const skill = skills.find(s => s.id === activeSkillId) || skills[0];
+  const btn = document.getElementById("runBtn");
+  btn.disabled = true;
+  setOutput(`⏳ Running **${skill.name}** via **${PROVIDER_CONFIG[document.getElementById("providerSelect").value].name}**...`);
+
+  try {
+    const result = await callAI(buildSystemPrompt(skill), userText, partial => setOutput(partial));
+    addHistory(skill.name, userText, result);
+  } catch (err) {
+    setOutput(`❌ **Error:** ${err.message}`);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function runPipeline() {
+  const userText = document.getElementById("userPrompt").value.trim();
+  if (!userText) {
+    setOutput("⚠️ **Missing Input:** Enter your initial product/topic in the prompt box below before running a pipeline.");
+    return;
+  }
+  const pipeId = document.getElementById("pipelineSelect").value;
+  const pipe = PIPELINES.find(p => p.id === pipeId);
+  if (!pipe) return;
+
+  const btn = document.getElementById("runPipelineBtn");
+  const runBtn = document.getElementById("runBtn");
+  btn.disabled = true;
+  runBtn.disabled = true;
+
+  let cumulativeReport = `# ⛓️ Pipeline: ${pipe.name}\n\n`;
+  let prevOutput = userText;
+
+  try {
+    for (let i = 0; i < pipe.steps.length; i++) {
+      const stepSkill = skills.find(s => s.id === pipe.steps[i]);
+      if (!stepSkill) continue;
+      activeSkillId = stepSkill.id;
+      document.getElementById("activeSkillLabel").textContent = stepSkill.name;
+      renderSkills();
+
+      const stepPrompt = i === 0
+        ? userText
+        : `Original Brief:\n${userText}\n\nPrevious Stage Output:\n${prevOutput}\n\nExecute the next stage based on the context above.`;
+
+      let stepHeader = `${cumulativeReport}---\n## Step ${i + 1}/${pipe.steps.length}: ${stepSkill.name}\n\n`;
+      setOutput(stepHeader + "⏳ Generating...");
+
+      const stepResult = await callAI(buildSystemPrompt(stepSkill), stepPrompt, partial => {
+        setOutput(stepHeader + partial);
+      });
+
+      prevOutput = stepResult;
+      cumulativeReport = stepHeader + stepResult + "\n\n";
+    }
+    addHistory(`Pipeline: ${pipe.name}`, userText, cumulativeReport);
+  } catch (err) {
+    setOutput(cumulativeReport + `\n\n❌ **Pipeline Halted:** ${err.message}`);
+  } finally {
+    btn.disabled = false;
+    runBtn.disabled = false;
+  }
+}
+
+function chainOutputToInput() {
+  if (!currentMarkdown) return;
+  document.getElementById("userPrompt").value = `Based on this previous OpenClaudia output, execute the next step:\n\n${currentMarkdown}`;
+  document.getElementById("userPrompt").focus();
+}
+
+// Export & Backup
+function copyOutput() {
+  navigator.clipboard.writeText(currentMarkdown);
+}
+
+function downloadMarkdown() {
+  const blob = new Blob([currentMarkdown], { type: "text/markdown;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `openclaudia-${activeSkillId}-${Date.now()}.md`;
+  a.click();
+}
+
+function exportWorkspaceJSON() {
+  const payload = {
+    version: "openclaudia-ultimate-1.0",
+    exportedAt: new Date().toISOString(),
+    brand: JSON.parse(localStorage.getItem("oc_ult_brand") || "{}"),
+    skills,
+    history: historyItems
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `openclaudia-backup-${Date.now()}.json`;
+  a.click();
+}
+
+function importWorkspaceJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.skills) {
+        skills = data.skills;
+        localStorage.setItem("oc_ult_skills", JSON.stringify(skills));
+      }
+      if (data.brand) {
+        localStorage.setItem("oc_ult_brand", JSON.stringify(data.brand));
+        document.getElementById("brandName").value = data.brand.name || "";
+        document.getElementById("brandAudience").value = data.brand.audience || "";
+        document.getElementById("brandTone").value = data.brand.tone || "";
+        document.getElementById("brandUrl").value = data.brand.url || "";
+      }
+      if (data.history) {
+        historyItems = data.history;
+        localStorage.setItem("oc_ult_history", JSON.stringify(historyItems));
+      }
+      renderCategories();
+      renderSkills();
+      renderHistory();
+      setOutput("✅ **Workspace Restored:** Custom skills, brand profile, and history loaded.");
+    } catch (err) {
+      setOutput("❌ **Import Error:** Invalid backup JSON file.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+// History
+function addHistory(skillName, prompt, output) {
+  historyItems.unshift({
+    id: Date.now(),
+    skillName,
+    provider: PROVIDER_CONFIG[document.getElementById("providerSelect").value].name,
+    time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    prompt,
+    output
+  });
+  if (historyItems.length > 30) historyItems.pop();
+  localStorage.setItem("oc_ult_history", JSON.stringify(historyItems));
+  renderHistory();
+}
+
+function renderHistory() {
+  const list = document.getElementById("historyList");
+  list.innerHTML = historyItems.length ? "" : `<div style="color:var(--muted); font-size:0.8rem;">No runs yet.</div>`;
+  historyItems.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "hist-item";
+    div.innerHTML = `<div class="h-title">${item.skillName}</div><div class="h-meta">${item.provider} · ${item.time}</div>`;
+    div.onclick = () => {
+      document.getElementById("userPrompt").value = item.prompt;
+      setOutput(item.output);
+    };
+    list.appendChild(div);
+  });
+}
+
+function clearHistory() {
+  historyItems = [];
+  localStorage.removeItem("oc_ult_history");
+  renderHistory();
+}
+
+function toggleHistory() {
+  document.getElementById("historyPanel").classList.toggle("open");
+}
+
+// Custom Skill Modal
+function openSkillModal(createNew) {
+  isCreatingSkill = createNew;
+  const modal = document.getElementById("skillModal");
+  const delBtn = document.getElementById("deleteSkillBtn");
+  if (createNew) {
+    document.getElementById("modalTitle").textContent = "Create Custom OpenClaudia Skill";
+    document.getElementById("editSkillName").value = "";
+    document.getElementById("editSkillCat").value = "Custom";
+    document.getElementById("editSkillDesc").value = "";
+    document.getElementById("editSkillPrompt").value = "You are a marketing specialist running a custom OpenClaudia skill. Provide structured, actionable output...";
+    delBtn.style.display = "none";
+  } else {
+    const s = skills.find(x => x.id === activeSkillId);
+    document.getElementById("modalTitle").textContent = `Edit Skill: ${s.name}`;
+    document.getElementById("editSkillName").value = s.name;
+    document.getElementById("editSkillCat").value = s.cat;
+    document.getElementById("editSkillDesc").value = s.desc;
+    document.getElementById("editSkillPrompt").value = s.prompt;
+    delBtn.style.display = skills.length > 1 ? "inline-flex" : "none";
+  }
+  modal.classList.add("open");
+}
+
+function closeSkillModal() {
+  document.getElementById("skillModal").classList.remove("open");
+}
+
+function saveSkillModal() {
+  const name = document.getElementById("editSkillName").value.trim() || "Untitled Skill";
+  const cat = document.getElementById("editSkillCat").value.trim() || "Custom";
+  const desc = document.getElementById("editSkillDesc").value.trim() || "Custom marketing workflow";
+  const prompt = document.getElementById("editSkillPrompt").value.trim();
+
+  if (isCreatingSkill) {
+    const newSkill = { id: "custom-" + Date.now(), name, cat, desc, prompt };
+    skills.unshift(newSkill);
+    activeSkillId = newSkill.id;
+  } else {
+    const idx = skills.findIndex(x => x.id === activeSkillId);
+    if (idx !== -1) skills[idx] = { ...skills[idx], name, cat, desc, prompt };
+  }
+  localStorage.setItem("oc_ult_skills", JSON.stringify(skills));
+  document.getElementById("activeSkillLabel").textContent = name;
+  renderCategories();
+  renderSkills();
+  closeSkillModal();
+}
+
+function deleteCustomSkill() {
+  skills = skills.filter(x => x.id !== activeSkillId);
+  activeSkillId = skills[0].id;
+  localStorage.setItem("oc_ult_skills", JSON.stringify(skills));
+  document.getElementById("activeSkillLabel").textContent = skills[0].name;
+  renderCategories();
+  renderSkills();
+  closeSkillModal();
+}
+
+init();
+</script>
+</body>
+</html>

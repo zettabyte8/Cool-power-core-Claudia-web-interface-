@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenClaudia Web Studio — Master Portal (v4.0)</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --surface: #131722;
+    --surface-hover: #1a2030;
+    --border: #252c3d;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #f97316;
+    --accent-hover: #ea580c;
+    --green: #10b981;
+    --red: #ef4444;
+    --blue: #3b82f6;
+    --purple: #8b5cf6;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header {
+    background: linear-gradient(180deg, #161b28 0%, var(--bg) 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 40px 20px 32px;
+    text-align: center;
+  }
+  .badge-top {
+    display: inline-block; background: rgba(249, 115, 22, 0.15); color: var(--accent);
+    border: 1px solid rgba(249, 115, 22, 0.4); padding: 4px 12px; border-radius: 999px;
+    font-size: 0.8rem; font-weight: 600; margin-bottom: 12px;
+  }
+  h1 { margin: 0 0 10px; font-size: 2.2rem; letter-spacing: -0.02em; }
+  h1 span { color: var(--accent); }
+  .subtitle { color: var(--muted); max-width: 680px; margin: 0 auto 20px; font-size: 1.05rem; }
+  .header-links { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-link {
+    background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 0.9rem; font-weight: 500;
+    transition: 0.15s;
+  }
+  .btn-link:hover { border-color: var(--accent); color: #fff; }
+  .container { max-width: 1220px; margin: 0 auto; padding: 24px 20px 60px; }
+
+  /* Tester Panel */
+  .tester-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px; margin-bottom: 32px;
+  }
+  .tester-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .tester-header h2 { margin: 0; font-size: 1.1rem; }
+  .tester-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  select, input {
+    background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    padding: 10px 14px; border-radius: 8px; font-size: 0.92rem; outline: none;
+  }
+  select:focus, input:focus { border-color: var(--accent); }
+  input { flex: 1; min-width: 240px; }
+  button.primary {
+    background: var(--accent); color: #fff; border: none; border-radius: 8px;
+    padding: 10px 20px; font-weight: 600; cursor: pointer; font-size: 0.92rem; transition: 0.15s;
+  }
+  button.primary:hover { background: var(--accent-hover); }
+  button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .test-status { margin-top: 12px; font-size: 0.9rem; padding: 10px 14px; border-radius: 8px; display: none; }
+  .test-status.ok { display: block; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+  .test-status.err { display: block; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
+
+  /* Filter Bar */
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; align-items: center; }
+  .filter-btn {
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+    padding: 7px 14px; border-radius: 999px; font-size: 0.85rem; cursor: pointer; transition: 0.15s;
+  }
+  .filter-btn:hover { color: var(--text); border-color: #3b445e; }
+  .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+
+  /* Grid */
+  .section-title { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 28px 0 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px; display: flex; flex-direction: column; justify-content: space-between;
+    transition: 0.18s;
+  }
+  .card:hover { transform: translateY(-2px); border-color: var(--accent); background: var(--surface-hover); }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+  .card h3 { margin: 0; font-size: 1.05rem; }
+  .tag {
+    font-size: 0.72rem; padding: 3px 8px; border-radius: 6px; font-weight: 600; white-space: nowrap;
+    background: rgba(59, 130, 246, 0.15); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.3);
+  }
+  .tag.core { background: rgba(249, 115, 22, 0.15); color: #fdba74; border-color: rgba(249, 115, 22, 0.35); }
+  .tag.free { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
+  .card p { margin: 0 0 14px; font-size: 0.88rem; color: var(--muted); }
+  .meta { font-size: 0.76rem; color: #64748b; margin-bottom: 14px; font-family: ui-monospace, SFMono-Regular, monospace; }
+  .launch-btn {
+    display: block; text-align: center; background: #1e2433; border: 1px solid var(--border);
+    color: #fff; text-decoration: none; padding: 9px 12px; border-radius: 8px; font-size: 0.88rem;
+    font-weight: 600; transition: 0.15s;
+  }
+  .launch-btn:hover { background: var(--accent); border-color: var(--accent); }
+  footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 24px; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge-top">⚡ v4.0 Master Portal • 17 Zero-Install Interfaces</div>
+  <h1><span>OpenClaudia</span> Web Studio</h1>
+  <p class="subtitle">Zero-build, single-file browser workspaces for AI marketing automation, SEO audits, content pipelines, and copywriting across 13 LLM providers.</p>
+  <div class="header-links">
+    <a class="btn-link" href="https://github.com/zettabyte8/Cool-power-core-Claudia-web-interface-" target="_blank" rel="noopener">GitHub Repository</a>
+    <a class="btn-link" href="openclaudia-power-core-v3.html">Launch Flagship Power Core v3</a>
+    <a class="btn-link" href="openclaudia-ollama.html">Launch 100% Free Local Ollama</a>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Live API Key & Connection Tester -->
+  <div class="tester-card">
+    <div class="tester-header">
+      <h2>🔌 Live 13-Provider API Key &amp; CORS Connection Tester</h2>
+      <span style="font-size:0.8rem;color:var(--muted);">Keys stay strictly in your browser memory</span>
+    </div>
+    <div class="tester-row">
+      <select id="testProvider" onchange="toggleKeyPlaceholder()">
+        <option value="gemini">Google Gemini (Free Tier)</option>
+        <option value="openrouter">OpenRouter (Free Models)</option>
+        <option value="ollama">Local Ollama (No Key Required)</option>
+        <option value="claude">Anthropic Claude</option>
+        <option value="openai">OpenAI</option>
+        <option value="venice">Venice.ai</option>
+        <option value="grok">xAI Grok</option>
+        <option value="mistral">Mistral AI</option>
+        <option value="perplexity">Perplexity Sonar</option>
+        <option value="deepseek">DeepSeek</option>
+        <option value="groq">Groq LPU</option>
+        <option value="cohere">Cohere</option>
+        <option value="together">Together AI</option>
+      </select>
+      <input type="password" id="testKey" placeholder="Paste API key to verify connection..." />
+      <button class="primary" id="testBtn" onclick="testConnection()">Test Connection</button>
+    </div>
+    <div id="testStatus" class="test-status"></div>
+  </div>
+
+  <!-- Category Filters -->
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterCards('all', this)">All Interfaces (17)</button>
+    <button class="filter-btn" onclick="filterCards('core', this)">Multi-Provider Core Studios (5)</button>
+    <button class="filter-btn" onclick="filterCards('free', this)">Free Tier &amp; Local (4)</button>
+    <button class="filter-btn" onclick="filterCards('provider', this)">Dedicated Cloud Providers (12)</button>
+  </div>
+
+  <div class="grid" id="cardsGrid"></div>
+</div>
+
+<footer>
+  OpenClaudia Web Studio • MIT Licensed • Single-file zero-dependency HTML architecture
+</footer>
+
+<script>
+const INTERFACES = [
+  // 5 Core Studios
+  {
+    title: "Power Core v3 (Flagship)",
+    file: "openclaudia-power-core-v3.html",
+    group: "core",
+    badge: "Flagship v3",
+    badgeClass: "core",
+    desc: "20 marketing skills, real-time SSE token streaming, 3-step automated pipelines, Brand Profile, live SKILL.md editor, and JSON workspace backup."
+  },
+  {
+    title: "Power Core v2",
+    file: "openclaudia-power-core-v2.html",
+    group: "core",
+    badge: "Multi-Engine",
+    badgeClass: "core",
+    desc: "Multi-provider workspace supporting Gemini, OpenRouter, OpenAI, Anthropic, and Ollama with native search/thinking toggles and output chaining."
+  },
+  {
+    title: "Power Core v1",
+    file: "openclaudia-power-core.html",
+    group: "core",
+    badge: "Core Studio",
+    badgeClass: "core",
+    desc: "18 categorized marketing skills with multi-step output chaining, JSON workspace export/import, and persistent Brand Profile."
+  },
+  {
+    title: "OpenClaudia Studio",
+    file: "openclaudia-studio.html",
+    group: "core",
+    badge: "Full Studio",
+    badgeClass: "core",
+    desc: "16 built-in skills, custom SKILL.md builder, Markdown table/code preview, run history, and Dark/Light theme toggle."
+  },
+  {
+    title: "OpenClaudia Lite",
+    file: "openclaudia.html",
+    group: "core",
+    badge: "Minimalist",
+    badgeClass: "core",
+    desc: "Ultra-lightweight 5-skill starter interface for quick testing with Google Gemini, OpenRouter, or OpenAI."
+  },
+
+  // 12 Dedicated Provider Editions
+  {
+    title: "Local Ollama Edition",
+    file: "openclaudia-ollama.html",
+    group: "provider free",
+    badge: "100% Free Local",
+    badgeClass: "free",
+    desc: "Zero-API-key, offline-capable interface connecting directly to localhost:11434 with one-click local model auto-detection."
+  },
+  {
+    title: "Google Gemini Edition",
+    file: "openclaudia-gemini.html",
+    group: "provider free",
+    badge: "Free Tier",
+    badgeClass: "free",
+    desc: "Built for Gemini 2.5 Flash, 2.5 Pro, and 2.0 Flash with a native Google Search Grounding toggle and isolated storage."
+  },
+  {
+    title: "OpenRouter Edition",
+    file: "openclaudia-openrouter.html",
+    group: "provider free",
+    badge: "Free Models",
+    badgeClass: "free",
+    desc: "Instant access to openrouter/free auto-routing, free Llama 3.3 70B, and DeepSeek R1 with a native :online web search toggle."
+  },
+  {
+    title: "Groq LPU Edition",
+    file: "openclaudia-groq.html",
+    group: "provider free",
+    badge: "Free Tier • Fast",
+    badgeClass: "free",
+    desc: "Sub-second inference on Llama 3.3 70B & DeepSeek R1 Distill with a built-in latency timer."
+  },
+  {
+    title: "Anthropic Claude Edition",
+    file: "openclaudia-claude.html",
+    group: "provider",
+    badge: "Claude API",
+    badgeClass: "",
+    desc: "Direct browser connection to Claude Sonnet 4 & 3.7 Sonnet with CORS headers and an Extended Thinking toggle."
+  },
+  {
+    title: "Venice.ai Edition",
+    file: "openclaudia-venice.html",
+    group: "provider",
+    badge: "Zero Retention",
+    badgeClass: "",
+    desc: "Private inference with Llama 3.3 70B & DeepSeek R1 671B, featuring Web Search and Raw System Prompt toggles."
+  },
+  {
+    title: "xAI Grok Edition",
+    file: "openclaudia-grok.html",
+    group: "provider",
+    badge: "xAI Grok",
+    badgeClass: "",
+    desc: "Tailored for Grok 3 and Grok 3 Mini with a native Live Search parameter toggle."
+  },
+  {
+    title: "Mistral AI Edition",
+    file: "openclaudia-mistral.html",
+    group: "provider",
+    badge: "Mistral API",
+    badgeClass: "",
+    desc: "Supports Mistral Large, Small, Codestral, and Nemo with a native Safe Prompt guardrail toggle."
+  },
+  {
+    title: "Perplexity Sonar Edition",
+    file: "openclaudia-perplexity.html",
+    group: "provider",
+    badge: "Live Citations",
+    badgeClass: "",
+    desc: "Real-time web research using Sonar Pro & Deep Research with Search Recency filters and automatic source citations."
+  },
+  {
+    title: "DeepSeek Edition",
+    file: "openclaudia-deepseek.html",
+    group: "provider",
+    badge: "R1 Reasoning",
+    badgeClass: "",
+    desc: "Supports DeepSeek V3 and R1 Reasoner with expandable chain-of-thought reasoning traces."
+  },
+  {
+    title: "Cohere Edition",
+    file: "openclaudia-cohere.html",
+    group: "provider",
+    badge: "Command A/R+",
+    badgeClass: "",
+    desc: "Native Cohere v2 Chat API integration pre-configured for Command A, Command R+, and Command R."
+  },
+  {
+    title: "Together AI Edition",
+    file: "openclaudia-together.html",
+    group: "provider",
+    badge: "Open Weights",
+    badgeClass: "",
+    desc: "Fast serverless inference across Llama 3.3 70B Turbo, DeepSeek R1/V3, Qwen 2.5 72B, and Mixtral 8x22B."
+  }
+];
+
+function renderCards(filter = "all") {
+  const grid = document.getElementById("cardsGrid");
+  grid.innerHTML = "";
+  const filtered = INTERFACES.filter(item => filter === "all" || item.group.includes(filter));
+  filtered.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div>
+        <div class="card-top">
+          <h3>${item.title}</h3>
+          <span class="tag ${item.badgeClass}">${item.badge}</span>
+        </div>
+        <p>${item.desc}</p>
+      </div>
+      <div>
+        <div class="meta">${item.file}</div>
+        <a class="launch-btn" href="${item.file}">Launch Interface →</a>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function filterCards(filter, btn) {
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderCards(filter);
+}
+
+function toggleKeyPlaceholder() {
+  const p = document.getElementById("testProvider").value;
+  const input = document.getElementById("testKey");
+  if (p === "ollama") {
+    input.placeholder = "Optional: Ollama URL (default http://localhost:11434)";
+    input.type = "text";
+  } else {
+    input.placeholder = "Paste API key to verify connection...";
+    input.type = "password";
+  }
+}
+
+async function testConnection() {
+  const provider = document.getElementById("testProvider").value;
+  const key = document.getElementById("testKey").value.trim();
+  const statusEl = document.getElementById("testStatus");
+  const btn = document.getElementById("testBtn");
+
+  if (provider !== "ollama" && !key) {
+    statusEl.className = "test-status err";
+    statusEl.textContent = "⚠️ Please paste an API key first.";
+    return;
+  }
+
+  btn.disabled = true;
+  statusEl.className = "test-status ok";
+  statusEl.textContent = "⏳ Testing connection...";
+
+  try {
+    let url = "";
+    let options = { method: "GET", headers: {} };
+
+    switch (provider) {
+      case "gemini":
+        url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`;
+        break;
+      case "openrouter":
+        url = "https://openrouter.ai/api/v1/models";
+        options.headers["Authorization"] = `Bearer ${key}`;
+        break;
+      case "ollama":
+        url = `${key || "http://localhost:11434"}/api/tags`;
+        break;
+      case "claude":
+        url = "https://api.anthropic.com/v1/models";
+        options.headers = {
+          "x-api-key": key,
+          "anthropic-version": "2023-06-01",
+          "anthropic-dangerous-direct-browser-access": "true"
+        };
+        break;
+      case "openai":
+        url = "https://api.openai.com/v1/models";
+        options.headers["Authorization"] = `Bearer ${key}`;
+        break;
+      case "venice":
+        url = "https://api.venice.ai/api/v1/models";
+        options.headers["Authorization"] = `Bearer ${key}`;
+        break;
+      case "grok":
+        url = "https://api.x.ai/v1/models";
+        options.headers["Authorization"] = `Bearer ${key}`;
+        break;
+      case "mistral":
+        url = "https://api.mistral.ai/v1/models";
+        options.headers["Authorization"] = `Bearer ${key}`;
+        break;
+      case "perplexity":
+        url = "https://api.perplexity.ai/chat/completions";
+        options = {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: "sonar", messages: [{ role: "user", content: "ping" }], max_tokens: 1 })
+        };
+        break;
+      case "deepseek":
+        url = "https://api.deepseek.com/models";
+        options.headers["Authorization"] = `Bearer ${key}`;
+        break;
+      case "groq":
+        url = "https://api.groq.com/openai/v1/models";
+        options.headers["Authorization"] = `Bearer ${key}`;
+        break;
+      case "cohere":
+        url = "https://api.cohere.com/v1/models";
+        options.headers["Authorization"] = `Bearer ${key}`;
+        break;
+      case "together":
+        url = "https://api.together.xyz/v1/models";
+        options.headers["Authorization"] = `Bearer ${key}`;
+        break;
+    }
+
+    const res = await fetch(url, options);
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`HTTP ${res.status}: ${errText.slice(0, 140)}`);
+    }
+    statusEl.className = "test-status ok";
+    statusEl.textContent = `✅ Connected to ${provider.toUpperCase()} successfully! Ready to launch.`;
+  } catch (err) {
+    statusEl.className = "test-status err";
+    statusEl.textContent = `❌ Connection failed: ${err.message}`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+renderCards();
+</script>
+</body>
+</html>
