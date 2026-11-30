@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenClaudia Power Core — All-In-One Marketing Studio & Agent Guide</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --surface: #131722;
+    --surface-2: #1b2030;
+    --border: #283044;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #f97316;
+    --accent-hover: #ea580c;
+    --accent-soft: rgba(249, 115, 22, 0.14);
+    --success: #10b981;
+    --danger: #ef4444;
+    --code-bg: #090b10;
+  }
+  body.light {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #ea580c;
+    --accent-hover: #c2410c;
+    --accent-soft: rgba(234, 88, 12, 0.1);
+    --code-bg: #f1f5f9;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+  
+  /* Top Header */
+  header {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 10px;
+    align-items: center; justify-content: space-between; z-index: 10;
+  }
+  .brand { font-weight: 800; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; letter-spacing: -0.02em; }
+  .brand span { color: var(--accent); }
+  .badge { font-size: 0.7rem; background: var(--accent-soft); color: var(--accent); padding: 2px 7px; border-radius: 999px; border: 1px solid var(--accent); font-weight: 600; }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  select, input[type="password"], input[type="text"], textarea {
+    background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    padding: 7px 10px; border-radius: 6px; font-size: 0.85rem; outline: none; transition: 0.15s;
+  }
+  select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+  .btn {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    padding: 7px 11px; border-radius: 6px; font-size: 0.82rem; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; font-weight: 500; transition: 0.15s;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .btn-primary:hover { background: var(--accent-hover); color: #fff; }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-sm { padding: 4px 8px; font-size: 0.76rem; }
+
+  /* Layout */
+  .app-body { display: flex; flex: 1; overflow: hidden; }
+  
+  /* Sidebar */
+  aside {
+    width: 290px; background: var(--surface); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0;
+  }
+  .sidebar-top { padding: 12px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+  .cat-pills { display: flex; gap: 4px; flex-wrap: wrap; }
+  .cat-pill {
+    font-size: 0.72rem; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--muted); cursor: pointer;
+  }
+  .cat-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+  .skill-list { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .skill-btn {
+    background: transparent; border: 1px solid transparent; color: var(--text); text-align: left;
+    padding: 9px 11px; border-radius: 8px; cursor: pointer; transition: 0.15s;
+  }
+  .skill-btn:hover { background: var(--surface-2); }
+  .skill-btn.active { background: var(--accent-soft); border-color: var(--accent); }
+  .skill-title { font-weight: 600; font-size: 0.88rem; display: flex; justify-content: space-between; align-items: center; }
+  .skill-cat { font-size: 0.68rem; text-transform: uppercase; color: var(--accent); opacity: 0.9; }
+  .skill-desc { display: block; font-size: 0.75rem; color: var(--muted); margin-top: 3px; line-height: 1.3; }
+  .sidebar-footer { padding: 10px; border-top: 1px solid var(--border); display: flex; gap: 6px; }
+
+  /* Main Workspace */
+  main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .tabs {
+    display: flex; background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 0 16px; gap: 4px; overflow-x: auto;
+  }
+  .tab {
+    padding: 10px 14px; font-size: 0.85rem; font-weight: 600; color: var(--muted);
+    border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-panel { display: none; flex: 1; flex-direction: column; overflow: hidden; padding: 16px; gap: 12px; }
+  .tab-panel.active { display: flex; }
+
+  /* Brand Profile Bar */
+  .brand-bar {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px;
+  }
+  .field-group { display: flex; flex-direction: column; gap: 3px; }
+  .field-group label { font-size: 0.72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+
+  /* Output Area */
+  .output-header {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    background: var(--surface); padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px 8px 0 0; border-bottom: none;
+  }
+  .output-meta { font-size: 0.78rem; color: var(--muted); display: flex; gap: 12px; align-items: center; }
+  .output-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .output-box {
+    flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 0 0 8px 8px;
+    padding: 18px; overflow-y: auto; line-height: 1.65; font-size: 0.92rem;
+  }
+  .output-box h1, .output-box h2, .output-box h3 { margin-top: 1.1em; margin-bottom: 0.4em; color: var(--text); }
+  .output-box h1:first-child, .output-box h2:first-child, .output-box h3:first-child { margin-top: 0; }
+  .output-box pre { background: var(--code-bg); padding: 12px; border-radius: 6px; overflow-x: auto; border: 1px solid var(--border); }
+  .output-box code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.85em; background: var(--code-bg); padding: 2px 5px; border-radius: 4px; }
+  .output-box pre code { background: none; padding: 0; }
+  .output-box table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.86rem; }
+  .output-box th, .output-box td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+  .output-box th { background: var(--surface-2); }
+  .output-box blockquote { border-left: 3px solid var(--accent); margin: 10px 0; padding-left: 12px; color: var(--muted); }
+  .raw-text { white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; }
+
+  /* Composer */
+  .composer { display: flex; gap: 10px; align-items: stretch; }
+  .composer textarea { flex: 1; height: 76px; resize: none; line-height: 1.45; }
+  .composer-btns { display: flex; flex-direction: column; gap: 6px; width: 140px; }
+  .composer-btns button { flex: 1; justify-content: center; }
+
+  /* Cards & Docs */
+  .scroll-pane { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding-right: 4px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+  .card h3 { margin: 0 0 8px 0; font-size: 1rem; color: var(--accent); }
+  .card p, .card li { font-size: 0.88rem; line-height: 1.55; color: var(--text); }
+  .history-item { border-bottom: 1px solid var(--border); padding: 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .history-item:last-child { border-bottom: none; }
+  .pipeline-step { display: flex; align-items: center; gap: 8px; background: var(--surface-2); padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); margin-bottom: 8px; }
+
+  @media (max-width: 820px) {
+    .app-body { flex-direction: column; }
+    aside { width: 100%; height: 210px; border-right: none; border-bottom: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">⚡ <span>OpenClaudia</span> Power Core <span class="badge">v3.0 All-In-One</span></div>
+  <div class="controls">
+    <select id="provider" onchange="onProviderChange()">
+      <option value="gemini">Google Gemini (Free Tier)</option>
+      <option value="openrouter">OpenRouter (Free Models)</option>
+      <option value="openai">OpenAI</option>
+      <option value="anthropic">Anthropic Claude</option>
+      <option value="ollama">Ollama (Local / No Key)</option>
+    </select>
+    <input type="text" id="modelInput" placeholder="Model ID" style="width: 185px;" />
+    <input type="password" id="apiKey" placeholder="Paste API Key..." style="width: 185px;" />
+    <label style="font-size:0.78rem; color:var(--muted); display:flex; align-items:center; gap:4px; cursor:pointer;">
+      <input type="checkbox" id="streamToggle" checked /> Stream
+    </label>
+    <button class="btn" onclick="toggleTheme()" title="Toggle Dark/Light Theme">🌓 Theme</button>
+  </div>
+</header>
+
+<div class="app-body">
+  <aside>
+    <div class="sidebar-top">
+      <input type="text" id="skillSearch" placeholder="🔍 Search 18+ skills..." oninput="renderSkills()" />
+      <div class="cat-pills" id="catPills"></div>
+    </div>
+    <div class="skill-list" id="skillList"></div>
+    <div class="sidebar-footer">
+      <button class="btn" style="flex:1; justify-content:center;" onclick="switchTab('editor')">➕ New / Edit Skill</button>
+      <button class="btn" onclick="exportWorkspace()" title="Backup JSON">💾</button>
+      <button class="btn" onclick="document.getElementById('importFile').click()" title="Restore JSON">📂</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importWorkspace(event)" />
+    </div>
+  </aside>
+
+  <main>
+    <div class="tabs">
+      <div class="tab active" data-tab="studio" onclick="switchTab('studio')">🚀 Marketing Studio</div>
+      <div class="tab" data-tab="pipeline" onclick="switchTab('pipeline')">⛓️ Multi-Step Pipeline</div>
+      <div class="tab" data-tab="editor" onclick="switchTab('editor')">🛠️ SKILL.md Editor</div>
+      <div class="tab" data-tab="history" onclick="switchTab('history')">🕒 Run History (<span id="histCount">0</span>)</div>
+      <div class="tab" data-tab="agent-docs" onclick="switchTab('agent-docs')">🤖 Prompt History & Agent Docs</div>
+    </div>
+
+    <!-- TAB 1: MARKETING STUDIO -->
+    <div class="tab-panel active" id="tab-studio">
+      <div class="brand-bar">
+        <div class="field-group">
+          <label>Brand / Product Name</label>
+          <input type="text" id="brandName" placeholder="e.g., Acme Cloud" onchange="saveBrand()" />
+        </div>
+        <div class="field-group">
+          <label>Target Audience (ICP)</label>
+          <input type="text" id="brandAudience" placeholder="e.g., B2B SaaS founders" onchange="saveBrand()" />
+        </div>
+        <div class="field-group">
+          <label>Brand Voice & Tone</label>
+          <input type="text" id="brandTone" placeholder="e.g., Bold, concise, data-driven" onchange="saveBrand()" />
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; flex:1; overflow:hidden;">
+        <div class="output-header">
+          <div class="output-meta">
+            <strong id="activeSkillBadge" style="color:var(--accent);">🔍 SEO Content Audit</strong>
+            <span id="wordStats">0 words · 0 chars</span>
+          </div>
+          <div class="output-actions">
+            <button class="btn btn-sm" onclick="toggleRawView()" id="rawToggleBtn">Raw MD</button>
+            <button class="btn btn-sm" onclick="chainOutputToInput()" title="Send current output into prompt box for the next skill">⛓️ Chain Output → Input</button>
+            <button class="btn btn-sm" onclick="copyOutput()">📋 Copy</button>
+            <button class="btn btn-sm" onclick="downloadOutput('md')">⬇️ .MD</button>
+            <button class="btn btn-sm" onclick="downloadOutput('html')">⬇️ .HTML</button>
+          </div>
+        </div>
+        <div class="output-box" id="outputBox"></div>
+      </div>
+
+      <div class="composer">
+        <textarea id="userInput" placeholder="Enter your topic, URL, draft copy, or campaign goal... (Ctrl+Enter to run)"></textarea>
+        <div class="composer-btns">
+          <button class="btn btn-primary" id="runBtn" onclick="runCurrentSkill()">▶ Run Skill</button>
+          <button class="btn" id="stopBtn" onclick="stopGeneration()" disabled>⏹ Stop</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: MULTI-STEP PIPELINE -->
+    <div class="tab-panel" id="tab-pipeline">
+      <div class="scroll-pane">
+        <div class="card">
+          <h3>⛓️ Automated Multi-Skill Chaining</h3>
+          <p>Run multiple OpenClaudia skills sequentially. Each step automatically receives the output from the previous step plus your Brand Profile.</p>
+          <div id="pipelineSteps"></div>
+          <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+            <select id="pipelineSkillSelect"></select>
+            <button class="btn" onclick="addPipelineStep()">➕ Add Step</button>
+            <button class="btn" onclick="loadPresetPipeline()">⚡ Load "Full Launch" Preset</button>
+            <button class="btn" onclick="clearPipeline()">🗑️ Clear</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Initial Seed Brief</h3>
+          <textarea id="pipelineSeed" style="width:100%; height:80px; margin-bottom:10px;" placeholder="Describe your product or campaign idea to feed into Step 1..."></textarea>
+          <button class="btn btn-primary" id="runPipelineBtn" onclick="runPipeline()">▶ Execute Entire Pipeline</button>
+        </div>
+        <div class="card" id="pipelineResultsCard" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h3 style="margin:0;">Pipeline Output</h3>
+            <button class="btn btn-sm" onclick="downloadPipelineMd()">⬇️ Download Full Report (.MD)</button>
+          </div>
+          <div id="pipelineOutput" class="output-box" style="border-radius:8px; max-height:420px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: SKILL.MD EDITOR -->
+    <div class="tab-panel" id="tab-editor">
+      <div class="scroll-pane">
+        <div class="card">
+          <h3>🛠️ Inspect, Edit, or Create Custom OpenClaudia Skills</h3>
+          <p>Every OpenClaudia workflow is powered by a <code>SKILL.md</code> system prompt. Customize the active skill below or save a brand-new skill to your local library.</p>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px;">
+            <div class="field-group">
+              <label>Skill Name (with Emoji)</label>
+              <input type="text" id="editName" />
+            </div>
+            <div class="field-group">
+              <label>Category</label>
+              <input type="text" id="editCat" placeholder="SEO, Content, Social, Ads, Email, Strategy" />
+            </div>
+          </div>
+          <div class="field-group" style="margin-bottom:10px;">
+            <label>Short Description</label>
+            <input type="text" id="editDesc" />
+          </div>
+          <div class="field-group" style="margin-bottom:12px;">
+            <label>SKILL.md System Instructions</label>
+            <textarea id="editPrompt" style="height:220px; font-family:monospace;"></textarea>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="saveEditedSkill(false)">💾 Update Current Skill</button>
+            <button class="btn" onclick="saveEditedSkill(true)">➕ Save as New Custom Skill</button>
+            <button class="btn" onclick="resetDefaultSkills()" style="color:var(--danger);">↺ Reset Built-In Skills</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: RUN HISTORY -->
+    <div class="tab-panel" id="tab-history">
+      <div class="scroll-pane">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h3 style="margin:0;">🕒 Local Session & Run History</h3>
+            <button class="btn btn-sm" onclick="clearHistory()">🗑️ Clear History</button>
+          </div>
+          <div id="historyList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: PROMPT HISTORY & AGENT DOCS -->
+    <div class="tab-panel" id="tab-agent-docs">
+      <div class="scroll-pane">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h3 style="margin:0;">🤖 Complete Prompt History & AI Agent Architecture Guide</h3>
+            <button class="btn btn-sm btn-primary" onclick="downloadAgentDocsMd()">⬇️ Download Guide (.MD)</button>
+          </div>
+          <p>This embedded documentation preserves the full chronological prompt history that built <strong>OpenClaudia Power Core</strong> along with technical specifications for external AI agents inspecting or extending this single-file application.</p>
+        </div>
+
+        <div class="card">
+          <h3>1. Chronological Prompt History</h3>
+          <ol>
+            <li><strong>Discovery & Free Web Access:</strong> <em>"free version of openClaudia ai simple web interface"</em> — Identified OpenClaudia as an MIT-licensed Claude Code marketing skill library (`SKILL.md` files) and outlined browser-based ways to run it for free.</li>
+            <li><strong>Zero-Install Prototype:</strong> <em>"Can you generate for cool power core a web-based interface for openClaudia for me so I can try it out without having to install or learn anything new"</em> — Built the initial single-file HTML interface supporting free Gemini and OpenRouter API keys.</li>
+            <li><strong>Feature Expansion:</strong> <em>"Update HTML with all / Add as many features as feasible / Generate for download"</em> — Added 16+ categorized skills, persistent Brand Profile, custom `SKILL.md` editor, Markdown renderer, export tools, and local run history.</li>
+            <li><strong>Power Core & Agent Documentation:</strong> <em>"Update HTML with all / Generate for download / Generate .md with prompt history and detailed explanation for other ai agents"</em> — Upgraded to 18 skills, added multi-step output chaining, JSON workspace backup/restore, and created the companion agent handoff guide.</li>
+            <li><strong>Unified All-In-One Bundle:</strong> <em>"Add all to HTML / Generate for download"</em> — Consolidated real-time token streaming, automated multi-step pipeline execution, all 18 marketing skills, and the complete AI Agent Architecture & Prompt History directly inside this single standalone HTML file.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h3>2. Architecture & State Schema (For AI Agents)</h3>
+          <ul>
+            <li><strong>Zero-Dependency Execution:</strong> Pure vanilla HTML5, CSS3 custom properties, and ES2022+ JavaScript. Runs from `file://` or any static host with zero build steps or external CDN calls.</li>
+            <li><strong>Persistent Storage Keys (`localStorage`):</strong>
+              <ul>
+                <li><code>oc_api_key</code>: User-supplied provider API key (never transmitted anywhere except the selected inference endpoint).</li>
+                <li><code>oc_provider</code> &amp; <code>oc_model</code>: Active inference adapter (`gemini`, `openrouter`, `openai`, `anthropic`, `ollama`) and model identifier.</li>
+                <li><code>oc_brand</code>: JSON object <code>{ name, audience, tone }</code> automatically injected into every system prompt.</li>
+                <li><code>oc_skills</code>: Array of skill objects <code>{ id, name, cat, desc, prompt }</code> containing all 18 default skills plus user-created custom skills.</li>
+                <li><code>oc_history</code>: Array of up to 40 recent execution records <code>{ id, timestamp, skillName, input, output }</code>.</li>
+              </ul>
+            </li>
+            <li><strong>Inference Adapter Contracts:</strong>
+              <ul>
+                <li><strong>Google Gemini:</strong> Uses `v1beta/models/{model}:streamGenerateContent?alt=sse` (or `:generateContent`) with `system_instruction` and `contents`.</li>
+                <li><strong>OpenRouter &amp; OpenAI:</strong> Standard OpenAI-compatible `/v1/chat/completions` endpoint with Server-Sent Events (`stream: true`).</li>
+                <li><strong>Anthropic Claude:</strong> Direct browser CORS call using `anthropic-dangerous-direct-browser-access: true` header against `/v1/messages`.</li>
+                <li><strong>Local Ollama:</strong> Connects to `http://localhost:11434/api/chat` with no API key required.</li>
+              </ul>
+            </li>
+            <li><strong>Multi-Step Chaining Protocol:</strong> Both manual chaining (<em>Chain Output → Input</em>) and automated pipelines pass the full Markdown output of Step <em>N</em> as the user context payload for Step <em>N+1</em> while preserving the global Brand Profile context.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const DEFAULT_MODELS = {
+  gemini: "gemini-2.5-flash",
+  openrouter: "openrouter/free",
+  openai: "gpt-4o-mini",
+  anthropic: "claude-3-5-sonnet-latest",
+  ollama: "llama3.2"
+};
+
+const DEFAULT_SKILLS = [
+  { id: "seo-audit", name: "🔍 SEO Content Audit", cat: "SEO", desc: "Keywords, meta tags, H1-H3 structure & gaps", prompt: "You are an expert SEO strategist executing the OpenClaudia SEO Audit skill. Analyze the topic, URL, or draft provided and deliver: 1) Primary & long-tail target keywords with search intent, 2) Optimized Title Tag (<60 chars) & Meta Description (<155 chars), 3) Recommended H1-H3 outline, and 4) Actionable on-page & internal linking improvements." },
+  { id: "keyword-cluster", name: "🕸️ Topic Cluster Map", cat: "SEO", desc: "Pillar page + 10 supporting cluster articles", prompt: "You are an SEO architect running the OpenClaudia Topic Cluster skill. Build a hub-and-spoke content strategy around the user's niche: 1) Core Pillar Page title & angle, 2) 10 supporting cluster article titles grouped by funnel stage (TOFU/MOFU/BOFU), and 3) Internal anchor-text linking plan." },
+  { id: "blog-writer", name: "✍️ Viral Blog Post", cat: "Content", desc: "High-retention, skimmable long-form article", prompt: "You are a senior content marketer running the OpenClaudia Blog Writer skill. Write a high-retention, deeply practical blog post featuring: an irresistible opening hook, clear H2/H3 subheadings, bulleted takeaways, concrete examples, a comparison table where helpful, and a strong CTA." },
+  { id: "content-repurpose", name: "♻️ Content Repurposer", cat: "Content", desc: "Turn 1 piece into X thread, LinkedIn, newsletter & short video", prompt: "You are a multi-channel distribution strategist running the OpenClaudia Repurposer skill. Transform the user's input text into: 1) A 6-post X/Twitter thread, 2) A high-engagement LinkedIn post, 3) A 150-word newsletter blurb, and 4) A 45-second short-form video script (TikTok/Reels/Shorts)." },
+  { id: "social-calendar", name: "📅 7-Day Social Calendar", cat: "Social", desc: "Daily hooks & posts for X, LinkedIn & Instagram", prompt: "You are a social growth lead running the OpenClaudia Social Calendar skill. Create a structured 7-day content calendar in a Markdown table plus full post copy for LinkedIn, X, and Instagram, complete with scroll-stopping hooks, visual prompts, and engagement questions." },
+  { id: "linkedin-authority", name: "💼 LinkedIn Thought Leader", cat: "Social", desc: "3 high-signal founder/operator posts", prompt: "You are a B2B ghostwriter running the OpenClaudia LinkedIn Authority skill. Write 3 distinct LinkedIn posts (Contrarian Take, Step-by-Step Playbook, and Lesson Learned Story) using crisp formatting, short paragraphs, and conversation-starting endings." },
+  { id: "x-thread", name: "🧵 Viral X Thread Builder", cat: "Social", desc: "Hook tweet + 8 high-retention value tweets", prompt: "You are an X growth strategist running the OpenClaudia Thread Builder skill. Write a 9-tweet thread: Tweet 1 must be a curiosity-driven hook under 240 characters; Tweets 2-8 deliver concrete, scannable insights; Tweet 9 summarizes the key takeaway with a natural CTA." },
+  { id: "ad-copy", name: "🎯 High-Converting Ads", cat: "Ads", desc: "3 direct-response angles (PAS, Benefit, Proof)", prompt: "You are a direct-response copywriter running the OpenClaudia Ad Copy skill. Produce 3 distinct ad sets (Pain-Agitate-Solve, Outcome/Benefit-Driven, and Social Proof/Curiosity). For each, include 3 headline variations, primary ad text, creative direction, and CTA button." },
+  { id: "google-search-ads", name: "🔎 Google Search RSA Pack", cat: "Ads", desc: "15 headlines + 4 descriptions + negative keywords", prompt: "You are a PPC specialist running the OpenClaudia Google Ads skill. Create a Responsive Search Ad (RSA) campaign pack: 15 headlines (strictly <=30 chars each), 4 descriptions (strictly <=90 chars each), sitelink extensions, and 15 recommended negative keywords." },
+  { id: "landing-page", name: "🚀 Landing Page Copy", cat: "CRO", desc: "Full above-the-fold hero, value props & FAQ", prompt: "You are a conversion rate optimization (CRO) expert running the OpenClaudia Landing Page skill. Write complete wireframe-ready copy: Hero Headline + Subheadline + Primary CTA, Problem/Agitation block, 3 Core Value Pillars, Social Proof section, Objection-Handling FAQ, and Final CTA." },
+  { id: "cro-teardown", name: "🔬 Copy & Funnel Teardown", cat: "CRO", desc: "Friction audit + rewritten high-converting copy", prompt: "You are a CRO auditor running the OpenClaudia Funnel Teardown skill. Critique the user's landing page copy or offer for clarity, urgency, trust, and friction. Score each dimension out of 10 and provide an immediate, improved rewrite." },
+  { id: "welcome-sequence", name: "📧 5-Day Email Sequence", cat: "Email", desc: "Onboarding & conversion drip campaign", prompt: "You are an email lifecycle marketer running the OpenClaudia Welcome Sequence skill. Write a 5-email automated sequence (Day 0 Welcome + Quick Win, Day 1 Origin/Problem, Day 2 Case Study, Day 3 Objection Buster, Day 5 Direct Offer) with 2 subject line options per email." },
+  { id: "cold-outreach", name: "🤝 B2B Cold Email Kit", cat: "Email", desc: "3 personalized outbound emails + 2 follow-ups", prompt: "You are an outbound sales copywriter running the OpenClaudia Cold Outreach skill. Write 3 hyper-concise (<100 words) cold email angles plus 2 polite bump follow-ups focused on prospect pain points and low-friction CTAs." },
+  { id: "positioning", name: "🧭 Positioning & Messaging", cat: "Strategy", desc: "April Dunford-style positioning + elevator pitch", prompt: "You are a product marketing strategist running the OpenClaudia Positioning skill. Define: 1) Competitive alternatives, 2) Unique attributes, 3) Core value & proof, 4) Best-fit ICP, 5) Market category, and 6) 10-second, 30-second, and one-sentence taglines." },
+  { id: "competitor-battlecard", name: "⚔️ Competitor Battlecard", cat: "Strategy", desc: "Win/loss angles, differentiators & trap questions", prompt: "You are a competitive intelligence lead running the OpenClaudia Battlecard skill. Build a sales & marketing battlecard comparing the user's brand against competitors: Key Differentiators, Where We Win, How to Handle Competitor Objections, and Discovery Trap Questions." },
+  { id: "launch-plan", name: "📣 GTM Launch Playbook", cat: "Strategy", desc: "Pre-launch, launch day & post-launch checklist", prompt: "You are a Go-To-Market (GTM) director running the OpenClaudia Launch Playbook skill. Create a phased launch plan (T-14 Days Pre-Launch, Launch Day Blitz across Product Hunt/X/LinkedIn/Email, and T+7 Days Momentum) with concrete deliverables." },
+  { id: "lead-magnet", name: "🧲 Lead Magnet Architect", cat: "CRO", desc: "High-converting free resource outline + opt-in copy", prompt: "You are a demand generation strategist running the OpenClaudia Lead Magnet skill. Design an irresistible gated resource (checklist, calculator, template, or mini-guide), write its complete outline/content, and craft the opt-in landing page headline and bullet hooks." },
+  { id: "customer-persona", name: "👤 Deep ICP & Persona", cat: "Strategy", desc: "Jobs-to-be-done, watering holes & buying triggers", prompt: "You are a customer research strategist running the OpenClaudia Persona skill. Build an actionable Ideal Customer Profile covering: Demographics/Firmographics, Jobs-to-be-Done, Top 5 Pain Points, Buying Triggers, Common Objections, and Online Watering Holes." }
+];
+
+let skills = JSON.parse(localStorage.getItem("oc_skills") || "null") || JSON.parse(JSON.stringify(DEFAULT_SKILLS));
+let activeSkillId = skills[0].id;
+let activeCategory = "All";
+let rawOutputText = "";
+let isRawView = false;
+let abortController = null;
+let pipelineSteps = ["seo-audit", "blog-writer", "social-calendar"];
+let runHistory = JSON.parse(localStorage.getItem("oc_history") || "[]");
+
+function init() {
+  const savedProvider = localStorage.getItem("oc_provider") || "gemini";
+  document.getElementById("provider").value = savedProvider;
+  document.getElementById("modelInput").value = localStorage.getItem("oc_model") || DEFAULT_MODELS[savedProvider];
+  document.getElementById("apiKey").value = localStorage.getItem("oc_api_key") || "";
+  
+  const brand = JSON.parse(localStorage.getItem("oc_brand") || "{}");
+  document.getElementById("brandName").value = brand.name || "";
+  document.getElementById("brandAudience").value = brand.audience || "";
+  document.getElementById("brandTone").value = brand.tone || "";
+
+  if (localStorage.getItem("oc_theme") === "light") document.body.classList.add("light");
+
+  document.getElementById("apiKey").addEventListener("change", e => localStorage.setItem("oc_api_key", e.target.value.trim()));
+  document.getElementById("modelInput").addEventListener("change", e => localStorage.setItem("oc_model", e.target.value.trim()));
+  document.getElementById("userInput").addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") runCurrentSkill();
+  });
+
+  renderCategories();
+  renderSkills();
+  selectSkill(activeSkillId);
+  renderPipeline();
+  renderHistory();
+  setOutput("👋 **Welcome to OpenClaudia Power Core (All-In-One)**\n\n1. Choose a free provider at the top (**Google Gemini** or **OpenRouter** both offer free API keys, or pick **Ollama** for local zero-key models).\n2. Optionally fill in your **Brand Profile** above so every skill adapts to your product and audience.\n3. Pick any of the **18 marketing skills** on the left, enter your prompt below, and click **Run Skill**.");
+}
+
+function onProviderChange() {
+  const p = document.getElementById("provider").value;
+  localStorage.setItem("oc_provider", p);
+  const m = DEFAULT_MODELS[p];
+  document.getElementById("modelInput").value = m;
+  localStorage.setItem("oc_model", m);
+}
+
+function toggleTheme() {
+  document.body.classList.toggle("light");
+  localStorage.setItem("oc_theme", document.body.classList.contains("light") ? "light" : "dark");
+}
+
+function saveBrand() {
+  const brand = {
+    name: document.getElementById("brandName").value.trim(),
+    audience: document.getElementById("brandAudience").value.trim(),
+    tone: document.getElementById("brandTone").value.trim()
+  };
+  localStorage.setItem("oc_brand", JSON.stringify(brand));
+}
+
+function getBrandContext() {
+  const name = document.getElementById("brandName").value.trim();
+  const audience = document.getElementById("brandAudience").value.trim();
+  const tone = document.getElementById("brandTone").value.trim();
+  if (!name && !audience && !tone) return "";
+  return `\n\n[BRAND PROFILE CONTEXT]\n- Brand/Product: ${name || "Not specified"}\n- Target Audience: ${audience || "Not specified"}\n- Voice & Tone: ${tone || "Clear, engaging, and practical"}`;
+}
+
+function renderCategories() {
+  const cats = ["All", ...new Set(skills.map(s => s.cat))];
+  const el = document.getElementById("catPills");
+  el.innerHTML = "";
+  cats.forEach(cat => {
+    const pill = document.createElement("span");
+    pill.className = "cat-pill" + (cat === activeCategory ? " active" : "");
+    pill.textContent = cat;
+    pill.onclick = () => { activeCategory = cat; renderCategories(); renderSkills(); };
+    el.appendChild(pill);
+  });
+}
+
+function renderSkills() {
+  const q = document.getElementById("skillSearch").value.toLowerCase();
+  const listEl = document.getElementById("skillList");
+  const pipeSelect = document.getElementById("pipelineSkillSelect");
+  listEl.innerHTML = "";
+  pipeSelect.innerHTML = "";
+
+  skills.forEach(s => {
+    const opt = document.createElement("option");
+    opt.value = s.id;
+    opt.textContent = `${s.name} (${s.cat})`;
+    pipeSelect.appendChild(opt);
+
+    if (activeCategory !== "All" && s.cat !== activeCategory) return;
+    if (q && !s.name.toLowerCase().includes(q) && !s.desc.toLowerCase().includes(q) && !s.cat.toLowerCase().includes(q)) return;
+
+    const btn = document.createElement("button");
+    btn.className = "skill-btn" + (s.id === activeSkillId ? " active" : "");
+    btn.innerHTML = `<div class="skill-title"><span>${s.name}</span><span class="skill-cat">${s.cat}</span></div><span class="skill-desc">${s.desc}</span>`;
+    btn.onclick = () => selectSkill(s.id);
+    listEl.appendChild(btn);
+  });
+}
+
+function selectSkill(id) {
+  activeSkillId = id;
+  const s = skills.find(x => x.id === id) || skills[0];
+  document.getElementById("activeSkillBadge").textContent = `${s.name} (${s.cat})`;
+  document.getElementById("editName").value = s.name;
+  document.getElementById("editCat").value = s.cat;
+  document.getElementById("editDesc").value = s.desc;
+  document.getElementById("editPrompt").value = s.prompt;
+  renderSkills();
+}
+
+function switchTab(tabId) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tabId));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tabId}`));
+}
+
+/* Lightweight Markdown Parser */
+function renderMarkdown(md) {
+  let html = md
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => `<pre><code>${code}</code></pre>`)
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/^### (.*$)/gm, "<h3>$1</h3>")
+    .replace(/^## (.*$)/gm, "<h2>$1</h2>")
+    .replace(/^# (.*$)/gm, "<h1>$1</h1>")
+    .replace(/^&gt; (.*$)/gm, "<blockquote>$1</blockquote>")
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*(.*?)\*/g, "<em>$1</em>");
+
+  // Tables
+  html = html.replace(/((?:\|.*\|\n?)+)/g, block => {
+    const rows = block.trim().split("\n").filter(r => r.includes("|"));
+    if (rows.length < 2) return block;
+    let t = "<table>";
+    rows.forEach((row, idx) => {
+      if (row.replace(/[|\-:\s]/g, "") === "") return;
+      const cells = row.split("|").slice(1, -1).map(c => c.trim());
+      const tag = idx === 0 ? "th" : "td";
+      t += "<tr>" + cells.map(c => `<${tag}>${c}</${tag}>`).join("") + "</tr>";
+    });
+    return t + "</table>";
+  });
+
+  // Lists & line breaks
+  html = html.replace(/^[-*] (.*$)/gm, "<li>$1</li>");
+  html = html.replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m}</ul>`);
+  html = html.replace(/\n{2,}/g, "<br><br>").replace(/\n/g, "<br>");
+  return html;
+}
+
+function setOutput(text) {
+  rawOutputText = text;
+  const box = document.getElementById("outputBox");
+  if (isRawView) {
+    box.innerHTML = `<div class="raw-text">${text.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</div>`;
+  } else {
+    box.innerHTML = renderMarkdown(text);
+  }
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  document.getElementById("wordStats").textContent = `${words} words · ${text.length} chars`;
+}
+
+function toggleRawView() {
+  isRawView = !isRawView;
+  document.getElementById("rawToggleBtn").textContent = isRawView ? "Rendered MD" : "Raw MD";
+  setOutput(rawOutputText);
+}
+
+/* Unified LLM Caller with Streaming */
+async function callLLM(systemPrompt, userPrompt, onChunk, signal) {
+  const provider = document.getElementById("provider").value;
+  const model = document.getElementById("modelInput").value.trim() || DEFAULT_MODELS[provider];
+  const apiKey = document.getElementById("apiKey").value.trim();
+  const stream = document.getElementById("streamToggle").checked;
+
+  if (provider !== "ollama" && !apiKey) {
+    throw new Error("Missing API key. Paste a free key from Google AI Studio or OpenRouter in the top bar.");
+  }
+
+  let fullText = "";
+
+  if (provider === "gemini") {
+    const endpoint = stream
+      ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`
+      : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal,
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: systemPrompt }] },
+        contents: [{ parts: [{ text: userPrompt }] }]
+      })
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error?.message || `HTTP ${res.status}`);
+    }
+    if (!stream) {
+      const data = await res.json();
+      fullText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      onChunk(fullText);
+      return fullText;
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = "";
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      const lines = buf.split("\n");
+      buf = lines.pop();
+      for (const line of lines) {
+        if (line.startsWith("data: ")) {
+          try {
+            const json = JSON.parse(line.slice(6));
+            const chunk = json.candidates?.[0]?.content?.parts?.[0]?.text || "";
+            if (chunk) { fullText += chunk; onChunk(fullText); }
+          } catch (_) {}
+        }
+      }
+    }
+    return fullText;
+  }
+
+  if (provider === "anthropic") {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      signal,
+      body: JSON.stringify({
+        model,
+        max_tokens: 4096,
+        system: systemPrompt,
+        stream,
+        messages: [{ role: "user", content: userPrompt }]
+      })
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error?.message || `HTTP ${res.status}`);
+    }
+    if (!stream) {
+      const data = await res.json();
+      fullText = data.content?.[0]?.text || "";
+      onChunk(fullText);
+      return fullText;
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = "";
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      const lines = buf.split("\n");
+      buf = lines.pop();
+      for (const line of lines) {
+        if (line.startsWith("data: ")) {
+          try {
+            const json = JSON.parse(line.slice(6));
+            if (json.type === "content_block_delta" && json.delta?.text) {
+              fullText += json.delta.text;
+              onChunk(fullText);
+            }
+          } catch (_) {}
+        }
+      }
+    }
+    return fullText;
+  }
+
+  // OpenRouter, OpenAI, or Ollama
+  const url = provider === "openrouter"
+    ? "https://openrouter.ai/api/v1/chat/completions"
+    : provider === "openai"
+      ? "https://api.openai.com/v1/chat/completions"
+      : "http://localhost:11434/v1/chat/completions";
+
+  const headers = { "Content-Type": "application/json" };
+  if (apiKey) headers["Authorization"] = `Bearer ${apiKey}`;
+
+  const res = await fetch(url, {
+    method: "POST",
+    headers,
+    signal,
+    body: JSON.stringify({
+      model,
+      stream,
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPrompt }
+      ]
+    })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `HTTP ${res.status}`);
+  }
+  if (!stream) {
+    const data = await res.json();
+    fullText = data.choices?.[0]?.message?.content || "";
+    onChunk(fullText);
+    return fullText;
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buf = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += decoder.decode(value, { stream: true });
+    const lines = buf.split("\n");
+    buf = lines.pop();
+    for (const line of lines) {
+      if (line.startsWith("data: ") && line.trim() !== "data: [DONE]") {
+        try {
+          const json = JSON.parse(line.slice(6));
+          const chunk = json.choices?.[0]?.delta?.content || "";
+          if (chunk) { fullText += chunk; onChunk(fullText); }
+        } catch (_) {}
+      }
+    }
+  }
+  return fullText;
+}
+
+async function runCurrentSkill() {
+  const userText = document.getElementById("userInput").value.trim();
+  if (!userText) {
+    setOutput("⚠️ **Please enter a topic, URL, or prompt in the box below before running a skill.**");
+    return;
+  }
+  const skill = skills.find(s => s.id === activeSkillId) || skills[0];
+  const sysPrompt = skill.prompt + getBrandContext();
+
+  const runBtn = document.getElementById("runBtn");
+  const stopBtn = document.getElementById("stopBtn");
+  runBtn.disabled = true;
+  stopBtn.disabled = false;
+  abortController = new AbortController();
+  setOutput(`⏳ *Running ${skill.name}...*`);
+
+  try {
+    const result = await callLLM(sysPrompt, userText, text => setOutput(text), abortController.signal);
+    addHistory(skill.name, userText, result);
+  } catch (err) {
+    if (err.name === "AbortError") {
+      setOutput(rawOutputText + "\n\n⏹ *Generation stopped by user.*");
+    } else {
+      setOutput(`❌ **Error:** ${err.message}`);
+    }
+  } finally {
+    runBtn.disabled = false;
+    stopBtn.disabled = true;
+    abortController = null;
+  }
+}
+
+function stopGeneration() {
+  if (abortController) abortController.abort();
+}
+
+function chainOutputToInput() {
+  if (!rawOutputText) return;
+  document.getElementById("userInput").value = `Build upon the following output:\n\n${rawOutputText}`;
+  document.getElementById("userInput").focus();
+}
+
+function copyOutput() {
+  navigator.clipboard.writeText(rawOutputText);
+  alert("Copied Markdown output to clipboard!");
+}
+
+function downloadFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+function downloadOutput(ext) {
+  const s = skills.find(x => x.id === activeSkillId) || skills[0];
+  if (ext === "md") {
+    downloadFile(`openclaudia-${s.id}.md`, rawOutputText, "text/markdown");
+  } else {
+    const doc = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${s.name}</title><style>body{font-family:sans-serif;max-width:800px;margin:40px auto;line-height:1.6;padding:0 20px;}</style></head><body>${renderMarkdown(rawOutputText)}</body></html>`;
+    downloadFile(`openclaudia-${s.id}.html`, doc, "text/html");
+  }
+}
+
+/* Pipeline Engine */
+function renderPipeline() {
+  const el = document.getElementById("pipelineSteps");
+  el.innerHTML = "";
+  pipelineSteps.forEach((id, idx) => {
+    const s = skills.find(x => x.id === id);
+    if (!s) return;
+    const row = document.createElement("div");
+    row.className = "pipeline-step";
+    row.innerHTML = `<strong>Step ${idx + 1}:</strong> <span>${s.name}</span> <span style="color:var(--muted); font-size:0.8rem;">— ${s.desc}</span> <button class="btn btn-sm" style="margin-left:auto;" onclick="removePipelineStep(${idx})">✕</button>`;
+    el.appendChild(row);
+  });
+}
+
+function addPipelineStep() {
+  const id = document.getElementById("pipelineSkillSelect").value;
+  if (id) { pipelineSteps.push(id); renderPipeline(); }
+}
+
+function removePipelineStep(idx) {
+  pipelineSteps.splice(idx, 1);
+  renderPipeline();
+}
+
+function loadPresetPipeline() {
+  pipelineSteps = ["positioning", "landing-page", "ad-copy", "social-calendar"];
+  renderPipeline();
+}
+
+function clearPipeline() {
+  pipelineSteps = [];
+  renderPipeline();
+}
+
+let lastPipelineMd = "";
+async function runPipeline() {
+  const seed = document.getElementById("pipelineSeed").value.trim();
+  if (!seed || pipelineSteps.length === 0) {
+    alert("Add at least one step and enter a Seed Brief first.");
+    return;
+  }
+  const btn = document.getElementById("runPipelineBtn");
+  const card = document.getElementById("pipelineResultsCard");
+  const outEl = document.getElementById("pipelineOutput");
+  btn.disabled = true;
+  card.style.display = "block";
+  lastPipelineMd = `# OpenClaudia Multi-Step Pipeline Report\n\n**Initial Brief:** ${seed}\n\n---\n\n`;
+  outEl.innerHTML = renderMarkdown(lastPipelineMd);
+
+  let rollingContext = seed;
+  try {
+    for (let i = 0; i < pipelineSteps.length; i++) {
+      const s = skills.find(x => x.id === pipelineSteps[i]);
+      if (!s) continue;
+      const stepHeader = `## Step ${i + 1}: ${s.name}\n\n`;
+      const prompt = i === 0
+        ? rollingContext
+        : `Original Campaign Brief: ${seed}\n\nPrevious Step Output to Build Upon:\n${rollingContext}`;
+      const stepOut = await callLLM(s.prompt + getBrandContext(), prompt, partial => {
+        outEl.innerHTML = renderMarkdown(lastPipelineMd + stepHeader + partial);
+      });
+      lastPipelineMd += stepHeader + stepOut + "\n\n---\n\n";
+      outEl.innerHTML = renderMarkdown(lastPipelineMd);
+      rollingContext = stepOut;
+    }
+    addHistory(`⛓️ Pipeline (${pipelineSteps.length} steps)`, seed, lastPipelineMd);
+  } catch (err) {
+    outEl.innerHTML = renderMarkdown(lastPipelineMd + `\n\n❌ **Pipeline Error:** ${err.message}`);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function downloadPipelineMd() {
+  downloadFile("openclaudia-pipeline-report.md", lastPipelineMd, "text/markdown");
+}
+
+/* Skill Editor & Workspace JSON */
+function saveEditedSkill(asNew) {
+  const name = document.getElementById("editName").value.trim();
+  const cat = document.getElementById("editCat").value.trim() || "Custom";
+  const desc = document.getElementById("editDesc").value.trim();
+  const prompt = document.getElementById("editPrompt").value.trim();
+  if (!name || !prompt) { alert("Skill name and prompt are required."); return; }
+
+  if (asNew) {
+    const newId = "custom-" + Date.now();
+    skills.unshift({ id: newId, name, cat, desc, prompt });
+    activeSkillId = newId;
+  } else {
+    const idx = skills.findIndex(s => s.id === activeSkillId);
+    if (idx !== -1) skills[idx] = { ...skills[idx], name, cat, desc, prompt };
+  }
+  localStorage.setItem("oc_skills", JSON.stringify(skills));
+  renderCategories();
+  renderSkills();
+  selectSkill(activeSkillId);
+  alert(asNew ? "Custom skill created!" : "Skill updated!");
+}
+
+function resetDefaultSkills() {
+  if (!confirm("Reset all built-in skills to defaults? Custom skills will be removed.")) return;
+  skills = JSON.parse(JSON.stringify(DEFAULT_SKILLS));
+  localStorage.setItem("oc_skills", JSON.stringify(skills));
+  activeSkillId = skills[0].id;
+  renderCategories();
+  renderSkills();
+  selectSkill(activeSkillId);
+}
+
+function exportWorkspace() {
+  const backup = {
+    version: "3.0",
+    exportedAt: new Date().toISOString(),
+    brand: JSON.parse(localStorage.getItem("oc_brand") || "{}"),
+    skills,
+    history: runHistory
+  };
+  downloadFile("openclaudia-workspace-backup.json", JSON.stringify(backup, null, 2), "application/json");
+}
+
+function importWorkspace(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.skills) { skills = data.skills; localStorage.setItem("oc_skills", JSON.stringify(skills)); }
+      if (data.brand) {
+        localStorage.setItem("oc_brand", JSON.stringify(data.brand));
+        document.getElementById("brandName").value = data.brand.name || "";
+        document.getElementById("brandAudience").value = data.brand.audience || "";
+        document.getElementById("brandTone").value = data.brand.tone || "";
+      }
+      if (data.history) { runHistory = data.history; localStorage.setItem("oc_history", JSON.stringify(runHistory)); }
+      renderCategories();
+      renderSkills();
+      renderHistory();
+      alert("Workspace restored successfully!");
+    } catch (err) {
+      alert("Invalid backup JSON file.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* History */
+function addHistory(skillName, input, output) {
+  runHistory.unshift({ id: Date.now(), time: new Date().toLocaleString(), skillName, input, output });
+  if (runHistory.length > 40) runHistory.pop();
+  localStorage.setItem("oc_history", JSON.stringify(runHistory));
+  renderHistory();
+}
+
+function renderHistory() {
+  document.getElementById("histCount").textContent = runHistory.length;
+  const list = document.getElementById("historyList");
+  if (runHistory.length === 0) {
+    list.innerHTML = "<p style='color:var(--muted);'>No runs yet. Execute any skill to automatically save its output here.</p>";
+    return;
+  }
+  list.innerHTML = "";
+  runHistory.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "history-item";
+    div.innerHTML = `<div><strong>${item.skillName}</strong> <span style="font-size:0.75rem; color:var(--muted);">(${item.time})</span><div style="font-size:0.8rem; color:var(--muted); margin-top:2px;">${item.input.slice(0, 90).replace(/</g,"&lt;")}...</div></div><button class="btn btn-sm" onclick="loadHistoryItem(${item.id})">Load</button>`;
+    list.appendChild(div);
+  });
+}
+
+function loadHistoryItem(id) {
+  const item = runHistory.find(h => h.id === id);
+  if (!item) return;
+  document.getElementById("userInput").value = item.input;
+  setOutput(item.output);
+  switchTab("studio");
+}
+
+function clearHistory() {
+  runHistory = [];
+  localStorage.removeItem("oc_history");
+  renderHistory();
+}
+
+/* Export Embedded Agent Docs */
+function downloadAgentDocsMd() {
+  let md = `# OpenClaudia Power Core — Prompt History & AI Agent Architecture Guide\n\n`;
+  md += `## 1. Chronological Prompt History\n`;
+  md += `1. **"free version of openClaudia ai simple web interface"** — Identified OpenClaudia as an MIT-licensed Claude Code marketing skill toolkit and outlined browser-based ways to run it.\n`;
+  md += `2. **"Can you generate for cool power core a web-based interface for openClaudia for me so I can try it out without having to install or learn anything new"** — Created the zero-install single-file HTML prototype supporting free Gemini and OpenRouter API keys.\n`;
+  md += `3. **"Update HTML with all / Add as many features as feasible / Generate for download"** — Expanded to 16+ categorized skills, Brand Profile injection, SKILL.md editor, Markdown rendering, and exports.\n`;
+  md += `4. **"Update HTML with all / Generate for download / Generate .md with prompt history and detailed explanation for other ai agents"** — Added multi-step output chaining, JSON workspace backup/restore, and standalone AI agent handoff docs.\n`;
+  md += `5. **"Add all to HTML / Generate for download"** — Unified real-time SSE token streaming, automated multi-step pipelines, all 18 skills, and embedded agent documentation into one standalone HTML file.\n\n`;
+  md += `## 2. System Architecture & localStorage Schema\n`;
+  md += `- \`oc_provider\`: \`gemini\` | \`openrouter\` | \`openai\` | \`anthropic\` | \`ollama\`\n`;
+  md += `- \`oc_model\`: Model identifier string\n`;
+  md += `- \`oc_api_key\`: User API key (stored client-side only)\n`;
+  md += `- \`oc_brand\`: \`{ name, audience, tone }\` appended to every system prompt\n`;
+  md += `- \`oc_skills\`: Array of \`{ id, name, cat, desc, prompt }\`\n`;
+  md += `- \`oc_history\`: Array of up to 40 \`{ id, time, skillName, input, output }\` entries\n\n`;
+  md += `## 3. Complete Built-In Skill Catalog (18 Skills)\n\n`;
+  skills.forEach(s => {
+    md += `### ${s.name} (\`${s.id}\` — ${s.cat})\n- **Description:** ${s.desc}\n- **System Prompt:** ${s.prompt}\n\n`;
+  });
+  downloadFile("openclaudia-agent-guide-and-history.md", md, "text/markdown");
+}
+
+init();
+</script>
+</body>
+</html>
