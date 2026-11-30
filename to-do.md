@@ -188,3 +188,14 @@ Manufacturing
 
 Anyone can manufacture the fuel pellets
 - maybe call them freedom pellets
+
+--
+
+Cool Power Core Claudia Web Interface
+
+--
+
+I like the Gemini "openclaudia-power-core-v2.html" 
+version web interface Layout - it just didn't fit my browser window properly and I couldn't scroll or adjust the areas to see all options but otherwise I liked the layout I liked the V3-V4 amount of ai's and options to choose from - update HTML 
+
+I like the new additions made by Claude ai To the cool power core Claudia web interface but the API fetcher is still to technical for non technical people need more explanation/instructions - update HTML 
