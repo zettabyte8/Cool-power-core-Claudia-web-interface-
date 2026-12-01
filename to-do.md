@@ -23,7 +23,7 @@ Add to cpc horizons unbound game xeno variant - starship troopers storyline play
 
 Add to cpc horizons unbound game - characters claude.ai and Claudia (the generative ai singer openClaudia) ai for player to interact with and use their services - basically for all the interactive ai systems when the game establishes the connect to each ai it informs the ai that it's connecting via it's in game character (can establish an agreed upon sub language for ai control of Its in game Avatar kinda like a css list) 
 
-Add to cpc horizons unbound that I Thomas Gabriel Coleman am player one - update with an agreed upon between you and I of the method of verification that I am me
+Add to cpc horizons unbound that I Thomas Gabriel Coleman am player one - update with an agreed upon between you and I of the method of verification that I am me - possible use wallet sign in as a check since each player should have a wallet - add wallet connection support for popular wallets like zerion metamask base ect
 
 Add to cpc horizons unbound character Grok ai for players to interact with and use their services
 
@@ -37,6 +37,8 @@ Make cool Power Core Horizons Unbound game multiplayer online compatible if feas
 
 Use the media I provided on Facebook and as url's - the games free so I should be able to throw anything I want in it as content if the content owners throw a fit can pay them once the company is profitable but really they should be happy for the free publicity and being featured in the game
 
+In the non educational versions of the game that are just for entertainment part of the background World-Building storyline is the majority of conspiracies are real
+
 -- 
 
 CPC Coin:
@@ -48,6 +50,10 @@ Add venice.ai Diem coin staking to earn daily interest to cycle back into the cp
 CPC coin goal is go up in value user deposit a dollar and gets a dollar worth of cpc coin eventually it's worth two dollars then four then eight then sixteen ECT ect depending on how fast they spend their cpc coin to take advantage of the increase in value cpc coin value changes not amount of cpc coin so if a dollar is worth a hundred cpc coin at first then when it doubles in value a dollar only buys fifty cpc coin 
 
 Generate .md exploring better names for the CPC coin
+
+Add XMR Monero to the accepted coin white list
+
+Add Thor chain ton chain TRX coin Near coin btc/sat OP chain coins that are backed by commodities like precious metals oil land 
 
 --
 
@@ -113,6 +119,13 @@ Generate .md explore additional uses for the physics of a vortex bong other than
 Generate .md modeling a cool Power Core coupled to a champion multi fuel 10000+ watt generator
 
 Generate .md list output variances that can be expected from each ai Gemini Venice Claude ect
+
+Add to the cool power core technology systems documentation and explanation of how and why the cool power core eliminates oddors in enclosed habitats
+
+Add to Claudia Multi ai web browser interface the agent rolls (game = cool power core horizons unbound) - game developer, entertainment characters (they generate content), Purchaser (works for the cool power core technology systems company - finds and purchases what the company needs in the the real world and in-game), HR (hires real humans to work for the cool power core technology systems company - hires NPCs in-game to work for the cool power core technology systems company), remideiation specialist  (finds remideiation projects for the cool power core technology systems company - establishes first contact with a team of other company employees - such as contract specialist, sales specialist, company legal specialist, ECT), contract specialist, legal specialist, sales specialist, ect 
+
+The cool power core Claudia Multi ai web browser interface is enduse is intended for anyone and everyone to use so other than the name it shouldn't have any cool power core technology systems information embedded within it or it's agent roles - the cool power core specific agents and information should be a separate injectable for the version of the Claudia web interface I use 
+
 --
 
 People for cool power core company to hire for r&d:
@@ -179,6 +192,10 @@ Crypto Talks - crypto news - https://m.youtube.com/@CryptoTalks5
 Hak5 - technology news - https://m.youtube.com/@hak5
 
 Joker - social commentary - https://www.facebook.com/profile.php?id=61587418400637
+
+X22report - news
+
+Kill Tony - comedy - https://m.youtube.com/@KillTony
 
 --
 
