@@ -55,7 +55,8 @@
 
 A zero-install, browser-native web interface for **OpenClaudia** marketing workflows. Every build in this repository is a self-contained HTML5/CSS3/ES6+ file that runs directly in any modern browser with no Node.js, bundlers, or backend servers required.
 
-** Venice.ai & Claude.ai are still running evaluation and code fixes **
+** Venice.ai & Claude.ai are still running evaluation and code fixes
+V4.2 functional **
 
 ---
 
