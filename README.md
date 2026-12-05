@@ -59,7 +59,7 @@ A zero-install, browser-native web interface for **OpenClaudia** marketing workf
 V4.2 not functional 
 v4.3 semi functional
 v4.4 seems functional
-Multi-AI Character Pack (Generic).json
+characters- Multi-AI Character Pack (Generic).json
 **
 
 ---
