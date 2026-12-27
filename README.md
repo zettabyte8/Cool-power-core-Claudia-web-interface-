@@ -61,6 +61,7 @@ v4.3 semi functional
 v4.4 seems functional
 v4.5 seems functional
 characters- Multi-AI Character Pack (Generic).json
+v5.7 mostly functional - working on new features
 **
 
 ---
